@@ -1,0 +1,479 @@
+/* =====================================================================
+   home.css · Trang chính
+   Bầu trời, thanh công cụ, chòm sao, tên, ngày, đếm ngược và ba nút tròn.
+   ===================================================================== */
+
+/* Hai lớp canvas: bầu trời phía sau, hiệu ứng phía trước */
+#sky, #fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+#sky {
+  z-index: 0;
+}
+
+#fx {
+  z-index: 30;
+}
+
+/* Khung trang và thanh công cụ góc trên phải */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(.5rem, 1.6vw, 1rem) clamp(.7rem, 2.4vw, 1.4rem) clamp(1rem, 4vh, 2.6rem);
+}
+
+.tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: .2rem;
+}
+
+/* Nút nhạc: bốn vạch nhảy khi đang phát, gạch chéo khi tắt */
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1.05rem;
+}
+
+.eq i {
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+  transform: scaleY(.32);
+}
+
+.eqb.on {
+  color: var(--gold);
+}
+
+.eqb.on .eq i {
+  animation: eq 1.1s ease-in-out infinite;
+}
+
+.eqb.on .eq i:nth-child(2) {
+  animation-delay: -.4s;
+}
+
+.eqb.on .eq i:nth-child(3) {
+  animation-delay: -.75s;
+}
+
+.eqb.on .eq i:nth-child(4) {
+  animation-delay: -.2s;
+}
+
+.eqb:not(.on)::after {
+  content: "";
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+@keyframes eq {
+  0%, 100% {
+    transform: scaleY(.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Khối giữa trang và các trạng thái ẩn hiện: đang intro, vừa hiện, đang mở một màn */
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.hero > *, .tools {
+  transition: opacity .55s ease, transform .7s cubic-bezier(.2, .8, .2, 1);
+}
+
+.intro .hero > *, .intro .tools {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.entered .hero > *, .entered .tools {
+  animation: rise 1.1s cubic-bezier(.2, .8, .2, 1) backwards;
+  animation-delay: calc(var(--k, 0)*150ms + 650ms);
+}
+
+.entered .hero > h1 {
+  animation: nameIn 1.3s ease backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes nameIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.scene .hero > *, .scene .tools {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene .hero > :not(.const) {
+  transform: scale(.96);
+}
+
+.scene-wish .hero > .const {
+  opacity: 1;
+}
+
+/* Chòm sao Nhân Mã */
+.const {
+  width: clamp(160px, min(50vw, 32vh), 400px);
+  margin: 0 0 clamp(.4rem, 2vh, 1.4rem);
+}
+
+.const svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.const .ln {
+  stroke: var(--line);
+  stroke-width: 1;
+  fill: none;
+  stroke-dasharray: 1;
+  animation: draw 2.8s ease-out both;
+}
+
+.const .arrow {
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 1;
+  animation: draw 1.5s 1.3s ease-out both;
+}
+
+.const.fire .arrow {
+  animation: shoot 1s ease-out;
+}
+
+.const circle {
+  fill: var(--ink);
+  animation: tw 3.4s ease-in-out infinite;
+}
+
+.const circle.big {
+  fill: var(--gold);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes tw {
+  50% {
+    opacity: .3;
+  }
+}
+
+@keyframes shoot {
+  0% {
+    transform: translate(-12px, 6px);
+  }
+  22% {
+    transform: translate(8px, -4px);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 8px var(--gold));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Dòng chúc mừng, tên, ngày, đếm ngược */
+.eyebrow {
+  margin: 0;
+  font-size: clamp(.66rem, .42rem + 1vmin, 1.05rem);
+  font-weight: 400;
+  letter-spacing: .44em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold);
+}
+
+.eyebrow span {
+  margin-right: -.44em;
+}
+
+h1 {
+  position: relative;
+  margin: .04em 0 0;
+  font: italic 300 clamp(4rem, min(22vw, 26vh), 17rem)/1.1 var(--display);
+  white-space: nowrap;
+  filter: drop-shadow(0 0 34px color-mix(in srgb, var(--gold) 36%, transparent));
+}
+
+h1 span {
+  display: inline-block;
+  padding: 0 .16em 0 .07em;
+  margin: 0 -.16em 0 -.07em;
+  color: var(--ink);
+}
+
+h1 .n2 {
+  font-weight: 500;
+  color: var(--gold);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  h1 span {
+    background: linear-gradient(100deg, var(--ink) 0 42%, #fff 50%, var(--ink) 58% 100%) 0 0/250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sheen 7s ease-in-out infinite;
+  }
+  h1 .n2 {
+    background-image: linear-gradient(100deg, var(--gold) 0 42%, #fff6dc 50%, var(--gold) 58% 100%);
+    animation-delay: .45s;
+  }
+}
+
+@keyframes sheen {
+  0%, 58% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100% 0;
+  }
+}
+
+h1::after {
+  content: "";
+  position: absolute;
+  right: -.02em;
+  top: .12em;
+  width: .17em;
+  height: .17em;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: glint 3.2s ease-in-out infinite;
+}
+
+@keyframes glint {
+  0%, 100% {
+    transform: scale(.4) rotate(0);
+    opacity: .3;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.8rem, 3vw, 1.4rem);
+  margin: .05rem 0 0;
+  font: 500 clamp(1.25rem, .8rem + 2vmin, 2.3rem)/1 var(--display);
+  letter-spacing: .34em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+
+.date span {
+  margin-right: -.34em;
+}
+
+.date::before, .date::after {
+  content: "";
+  width: clamp(2rem, 11vw, 5.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.date::after {
+  transform: scaleX(-1);
+}
+
+.count {
+  margin: clamp(.5rem, 1.6vh, 1rem) 0 0;
+  min-height: 2em;
+  font-size: clamp(.62rem, .4rem + .85vmin, .98rem);
+  font-weight: 400;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.count b {
+  font: 500 1.9em/1 var(--display);
+  letter-spacing: .02em;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+  margin: 0 .22em 0 .65em;
+  vertical-align: -.08em;
+}
+
+.count.today {
+  font: italic 500 clamp(1.3rem, 4.6vw, 1.8rem)/1.2 var(--display);
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--gold);
+}
+
+/* Ba nút tròn: Xem ảnh, Mở thư, Điều ước */
+.acts {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  font-size: clamp(1rem, .55rem + 1.4vmin, 1.45rem);
+  gap: clamp(.9em, 5vw, 3em);
+  margin-top: clamp(1.3rem, 5vh, 3.4rem);
+}
+
+.acts::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2.65em;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 22%, var(--line) 78%, transparent);
+}
+
+.orb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .65em;
+  width: 5.7em;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.slot {
+  height: 5.3em;
+  display: grid;
+  place-items: center;
+}
+
+.ball {
+  position: relative;
+  width: 4.1em;
+  height: 4.1em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--gold);
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--gold) 26%, var(--sky)), var(--sky) 74%);
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), border-color .35s, box-shadow .45s;
+}
+
+.ball svg {
+  width: 1.55em;
+  height: 1.55em;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.orb.main .ball {
+  width: 5.3em;
+  height: 5.3em;
+  border-color: transparent;
+  color: #3d2504;
+  background: radial-gradient(circle at 35% 28%, #fff1c8, #e9bb68 55%, #a8741d);
+  box-shadow: 0 0 2.6em color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.orb.main .ball svg {
+  width: 1.9em;
+  height: 1.9em;
+}
+
+.orb.main .ball::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  opacity: 0;
+  animation: ring 2.6s ease-out infinite;
+}
+
+.lbl {
+  font-size: .66em;
+  font-weight: 400;
+  letter-spacing: .22em;
+  margin-right: -.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: color .35s;
+}
+
+.orb:hover .ball {
+  transform: translateY(-5px) scale(1.07);
+  border-color: var(--gold);
+  box-shadow: 0 0 2.1em color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.orb:hover .ball svg {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.orb:hover .lbl {
+  color: var(--gold);
+}
+
+.orb:active .ball {
+  transform: scale(.94);
+}
+
+/* Màn hình thấp, ví dụ điện thoại xoay ngang */
+@media (max-height: 480px) {
+  .const {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(3.4rem, min(22vw, 23vh), 15rem);
+  }
+  .acts {
+    font-size: .82rem;
+    margin-top: .7rem;
+  }
+  .count {
+    margin-top: .2rem;
+  }
+}

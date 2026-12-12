@@ -1,0 +1,99 @@
+/* =====================================================================
+   intro.css · Màn mở đầu
+   Màn "Gửi Linh Linh, chạm để mở" và nút bỏ qua. Mưa sao băng vẽ bằng canvas trong js/sky.js.
+   ===================================================================== */
+
+/* Màn chạm để mở */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  transition: opacity .9s ease;
+}
+
+.gate.out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gate-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.3rem;
+  padding: 2rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.gate-star {
+  position: relative;
+  width: 5.6rem;
+  height: 5.6rem;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+.gate-star svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  filter: drop-shadow(0 0 14px var(--gold));
+  animation: beat 2.4s ease-in-out infinite;
+}
+
+.gate-star::before, .gate-star::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  opacity: 0;
+  animation: ring 2.8s ease-out infinite;
+}
+
+.gate-star::after {
+  animation-delay: 1.4s;
+}
+
+@keyframes beat {
+  50% {
+    transform: scale(1.22) rotate(45deg);
+  }
+}
+
+.gate-to {
+  font: italic 300 clamp(2.1rem, 8.5vw, 3.3rem)/1.1 var(--display);
+}
+
+.gate-tap {
+  font-size: .7rem;
+  font-weight: 400;
+  letter-spacing: .42em;
+  margin-right: -.42em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold);
+}
+
+/* Nút bỏ qua intro */
+.skip {
+  position: fixed;
+  right: clamp(.8rem, 3vw, 2rem);
+  bottom: clamp(.8rem, 3vw, 2rem);
+  z-index: 40;
+  padding: .6rem .4rem;
+  border: 0;
+  background: none;
+  font-size: .7rem;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.skip:hover {
+  color: var(--gold);
+}

@@ -1,0 +1,192 @@
+/* =====================================================================
+   base.css · Nền tảng dùng chung
+   Bảng màu trời đêm và trời sáng, phông chữ, quy tắc chung, nút biểu tượng tròn,
+   lớp phủ của các màn, hiệu ứng chữ hiện dần. Phải nạp trước các tệp CSS khác.
+   ===================================================================== */
+
+:root {
+  /* Bầu trời Nhân Mã. Nền chàm đêm, chữ màu ánh sao ngà, vàng Mộc tinh làm điểm nhấn, hồng than cho pháo hoa.
+     Bố cục một cột ở giữa như tấm thiệp: chòm sao, tên, ngày, ba ngôi sao để bấm. Chuyển động dồn vào intro, thư, album, điều ước. */
+  --sky: #060513;
+  --sky2: #1c1449;
+  --glow: #4a1c46;
+  --ink: #f6efde;
+  --muted: #a8a0c8;
+  --gold: #e9bb68;
+  --ember: #ff8a6a;
+  --rose: #ff9dbb;
+  --line: rgba(233, 187, 104, .3);
+  --paper: #f8f1e1;
+  --paper-ink: #2a1f57;
+  --env: #2c2268;
+  --env2: #40338f;
+  --display: "Cormorant Garamond", "Times New Roman", serif;
+  --body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --script: "Dancing Script", "Cormorant Garamond", cursive;
+  color-scheme: dark;
+}
+
+:root[data-sky="dawn"] {
+  --sky: #f4eaf5;
+  --sky2: #fbdfcf;
+  --glow: #f1c2d3;
+  --ink: #211849;
+  --muted: #5d5487;
+  --gold: #9c6610;
+  --ember: #c5482b;
+  --rose: #bf3f6b;
+  --line: rgba(156, 102, 16, .36);
+  --env: #3a2e86;
+  --env2: #5345ad;
+  color-scheme: light;
+}
+
+/* Quy tắc chung */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font: 300 1rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 75% at 50% -18%, var(--sky2), transparent 64%),
+    radial-gradient(95% 55% at 50% 120%, var(--glow), transparent 62%);
+}
+
+[hidden] {
+  display: none!important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+svg {
+  display: block;
+}
+
+.i {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none!important;
+    transition: none!important;
+  }
+}
+
+/* Nút biểu tượng tròn: nhạc, sáng tối, đóng, chuyển ảnh */
+.ico {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  transition: color .3s, background-color .3s, transform .3s;
+}
+
+.ico svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.ico:hover {
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+.ico:active {
+  transform: scale(.9);
+}
+
+.ico:disabled {
+  opacity: .28;
+  pointer-events: none;
+}
+
+/* Lớp phủ của các màn: thư, album, điều ước */
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity .5s ease;
+  background: radial-gradient(130% 95% at 50% 42%, transparent 25%, color-mix(in srgb, var(--sky) 72%, transparent));
+}
+
+.ov.show {
+  opacity: 1;
+}
+
+.close {
+  position: absolute;
+  top: clamp(.5rem, 1.6vw, 1rem);
+  right: clamp(.7rem, 2.4vw, 1.4rem);
+  z-index: 6;
+}
+
+/* Chữ hiện dần từng từ: dùng cho thư và lời ước */
+.w {
+  display: inline-block;
+}
+
+@keyframes ink {
+  from {
+    opacity: 0;
+    transform: translateY(.35em) rotate(-3deg);
+    filter: blur(5px);
+  }
+}
+
+/* Vòng sáng lan ra: nút Mở thư và ngôi sao ở màn mở đầu */
+@keyframes ring {
+  0% {
+    transform: scale(.92);
+    opacity: .85;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
