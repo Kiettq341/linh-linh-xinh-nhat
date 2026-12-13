@@ -1,8 +1,3 @@
-/* =====================================================================
-   utils.js · Đồ dùng chung
-   Hàm tìm phần tử, số ngẫu nhiên, tạo phần tử, tách chữ thành từng từ,
-   và kích thước màn hình hiện tại. Mọi tệp phía sau đều dùng tệp này.
-   ===================================================================== */
 'use strict';
 
 const $ = (s, r = document) => r.querySelector(s);

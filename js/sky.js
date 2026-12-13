@@ -1,8 +1,3 @@
-/* =====================================================================
-   sky.js · Bầu trời
-   Vẽ lên canvas #sky: sao lấp lánh, sao băng mang tên, bụi sao xếp thành chữ "Linh Linh".
-   Giữ luôn nhịp của màn mở đầu qua biến phase.
-   ===================================================================== */
 'use strict';
 
 const sky = $('#sky'), ctx = sky.getContext('2d');
@@ -11,8 +6,21 @@ let starCount = 0, meteors = [], dust = [], dissolve = -1;
 const STARS = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), r: rand(.4, 1.5), a: rand(.35, 1), sp: rand(.6, 2.2), ph: rand(0, 6.28), g: Math.random() < .18 }));
 const nameFont = px => `italic 500 ${px}px "Cormorant Garamond","Times New Roman",serif`;
 
-/* Trạng thái bầu trời: 'gate' (chờ chạm) → 'shower' (mưa sao băng) → 'name' (bụi sao xếp tên) → 'live' (trang chính) */
-let phase = 'gate', pt = 0, acc = 0, ambientIn = 2;
+/* Trạng thái bầu trời:
+   'gate' (vòng chạm giữ) → 'shower' (mưa sao băng) → 'fall' (một ngôi sao băng lao xuống)
+   → 'rock' (thiên thạch nằm chờ chạm) → 'open' (bụi sao bay thành tên) → 'live' (trang chính) */
+let phase = 'gate', pt = 0, acc = 0, ambientIn = 2, focus = 0, ember = 0;
+const SHOWER_S = 3.6, FALL_S = 1.5, OPEN_S = 1.8;
+const hero = { on: false, x0: 0, y0: 0, x1: 0, y1: 0, x: 0, y: 0, ang: 0, fs: 30 };   /* ngôi sao băng chính */
+const crater = { t: -1, glow: 0 };                                                     /* sóng chấn động và vũng sáng nơi nó rơi */
+const ring = { t: -1, x: 0, y: 0 };                                                    /* vòng sáng lan ra khi thiên thạch mở */
+function setPhase(p) { phase = p; pt = 0; }
+const rockAt = () => [W / 2, H * .76];                                                 /* chỗ thiên thạch nằm, khớp với .rock trong css/intro.css */
+const rockSize = () => clamp(Math.min(W * .36, H * .25), 112, 192);
+
+/* Cánh hoa hồng phấn rơi chậm, chỉ hiện khi trang chính đã mở */
+const PETALS = Array.from({ length: 14 }, () => ({ x: Math.random(), y: Math.random(), s: rand(5, 10), v: rand(14, 32), sw: rand(.4, 1), ph: rand(0, 6.28), rot: rand(0, 6.28), rv: rand(-.9, .9), a: rand(.3, .65) }));
+let petalShow = 0;
 
 function spawnMeteor(kind) {
   const intro = kind === 'intro';
@@ -24,13 +32,22 @@ function spawnMeteor(kind) {
   meteors.push({
     x: tx - dx * back, y: ty - dy * back, vx: dx * sp, vy: dy * sp, ang,
     len: Math.max(rand(110, 280), fs * 5.2), w: rand(1, 2.3), fs, age: 0,
-    label: intro || (kind === 'ambient' && Math.random() < .5),
+    label: intro || (kind === 'ambient' && Math.random() < .3),
     o: intro ? rand(.55, 1) : rand(.3, .6)
   });
 }
 
-/* Đo đúng vị trí chữ "Linh Linh" trên trang rồi lấy mẫu điểm ảnh: bụi sao bay vào xếp thành tên ngay tại chỗ tên thật sẽ hiện */
-function buildDust() {
+/* Ngôi sao băng chính: bay cùng hướng với cả trận mưa, đích đến là chỗ thiên thạch sẽ nằm */
+function startFall() {
+  setPhase('fall');
+  const [tx, ty] = rockAt(), ang = clamp(Math.atan2(H, W), .5, .95), dx = Math.cos(ang), dy = Math.sin(ang);
+  const back = Math.min((tx + 80) / dx, (ty + 80) / dy);
+  Object.assign(hero, { on: true, x0: tx - dx * back, y0: ty - dy * back, x1: tx, y1: ty, x: tx - dx * back, y: ty - dy * back, ang, fs: clamp(W * .055, 22, 46) });
+}
+
+/* Đo đúng vị trí chữ "Linh Linh" trên trang rồi lấy mẫu điểm ảnh: bụi sao bay vào xếp thành tên ngay tại chỗ tên thật sẽ hiện.
+   from: điểm xuất phát của bụi sao (chỗ thiên thạch vừa mở) */
+function buildDust(from) {
   const hb = h1.getBoundingClientRect(), fs = parseFloat(getComputedStyle(h1).fontSize);
   const x0 = Math.max(0, Math.floor(hb.left - fs * .3)), y0 = Math.max(0, Math.floor(hb.top - fs * .2));
   const cw = Math.min(W, Math.ceil(hb.right + fs * .3)) - x0, ch = Math.min(H, Math.ceil(hb.bottom + fs * .2)) - y0;
@@ -55,23 +72,45 @@ function buildDust() {
   }
   dust = pts.map(([tx, ty, second]) => {
     tx += rand(-step * .3, step * .3); ty += rand(-step * .3, step * .3);
-    const d = rand(H * .45, H * 1.25), a = rand(.42, .6), sx = tx - Math.cos(a) * d, sy = ty - Math.sin(a) * d;
-    return { sx, sy, tx, ty, x: sx, y: sy, px: sx, py: sy, delay: rand(0, .9), dur: rand(1, 1.6), t: 0, ph: rand(0, 6.28), c: second ? 'gold' : 'n1', r: rand(.9, 1.7) * (step / 4 + .45), vx: 0, vy: 0 };
+    const sx = from.x + rand(-16, 16), sy = from.y + rand(-16, 16);
+    return {                                                                 /* mỗi hạt bay theo một đường cong riêng: phụt lên, tỏa ra rồi tụ về đúng chỗ của nó */
+      sx, sy, tx, ty, x: sx, y: sy, px: sx, py: sy,
+      cx: (sx + tx) / 2 + rand(-1, 1) * W * .24, cy: ty + (sy - ty) * rand(.05, .55) - rand(0, H * .14),
+      delay: rand(0, .5), dur: rand(1, 1.45), t: 0, ph: rand(0, 6.28), c: second ? 'accent' : 'n1', r: rand(.9, 1.7) * (step / 4 + .45), vx: 0, vy: 0
+    };
   }).sort((a, b) => (a.c > b.c) - (a.c < b.c));
 }
 
 /* Cập nhật mỗi khung hình: nhịp của màn mở đầu, sao băng, bụi sao */
 function updateSky(dt) {
-  if (phase === 'shower' || phase === 'name') {
-    pt += dt;
-    acc += (phase === 'shower' ? (5 + 11 * Math.min(1, pt / 3.2)) * (small ? .6 : 1) : 1.4) * dt;
+  pt += dt;
+  if (phase === 'shower' || phase === 'fall') {
+    const rate = phase === 'shower' ? 8 + 22 * Math.min(1, pt / 2) : 12 * Math.max(0, 1 - pt / .9);   /* dày dần, rồi thưa hẳn để nhường chỗ cho ngôi sao chính */
+    acc += rate * (small ? .6 : 1) * dt;
     while (acc >= 1) { spawnMeteor('intro'); acc--; }
-    if (phase === 'shower' && pt > 4.2) { phase = 'name'; buildDust(); }
-    if (phase === 'name' && pt > 7.5) reveal();
-  } else {
+    if (phase === 'shower' && pt > SHOWER_S) startFall();
+  } else if (phase !== 'open') {
     ambientIn -= dt;
-    if (ambientIn <= 0) { spawnMeteor(phase === 'gate' ? 'plain' : 'ambient'); ambientIn = rand(2, 4.6); }
+    if (ambientIn <= 0) { spawnMeteor(phase === 'live' ? 'ambient' : 'plain'); ambientIn = rand(2, 4.6); }
   }
+  if (phase === 'fall') {
+    const u = Math.min(1, pt / FALL_S), e = Math.pow(u, 1.8);               /* càng gần đất càng nhanh */
+    hero.x = hero.x0 + (hero.x1 - hero.x0) * e; hero.y = hero.y0 + (hero.y1 - hero.y0) * e;
+    const bx = -Math.cos(hero.ang), by = -Math.sin(hero.ang);
+    for (let k = 0; k < 2; k++) addSpark(hero.x + rand(-5, 5), hero.y + rand(-5, 5), bx * rand(40, 170) + rand(-40, 40), by * rand(40, 170) + rand(-40, 40), { max: rand(.3, .85), r: rand(1, 2.2), c: Math.random() < .5 ? 'cream' : 'accent', grav: 60 });
+    if (u >= 1) impact();
+  }
+  if (phase === 'rock') {                                                    /* tàn lửa bay lên từ thiên thạch */
+    ember -= dt;
+    if (ember <= 0) { ember = rand(.08, .2); const [x, y] = rockAt(), s = rockSize(); addSpark(x + rand(-.4, .4) * s, y + rand(-.2, .3) * s, rand(-14, 14), rand(-80, -30), { max: rand(.9, 1.7), r: rand(.8, 1.6), c: Math.random() < .6 ? 'cream' : 'accent', grav: -12, drag: .5 }); }
+  }
+  if (phase === 'open' && pt > OPEN_S) reveal();
+  focus += ((phase === 'fall' || phase === 'rock' ? 1 : 0) - focus) * Math.min(1, dt * 3);
+  crater.glow += ((phase === 'rock' ? 1 : 0) - crater.glow) * Math.min(1, dt * (phase === 'rock' ? 4 : 2.2));
+  if (crater.t >= 0) crater.t += dt;
+  if (ring.t >= 0) { ring.t += dt; if (ring.t > 1.4) ring.t = -1; }
+  petalShow += ((phase === 'live' ? 1 : 0) - petalShow) * Math.min(1, dt * .7);
+  for (const p of PETALS) { p.y += p.v * dt / H; p.ph += p.sw * dt; p.rot += p.rv * dt; if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); } }
   for (let i = meteors.length - 1; i >= 0; i--) {
     const m = meteors[i]; m.age += dt; m.x += m.vx * dt; m.y += m.vy * dt;
     if (m.x - m.len > W + 60 || m.y - m.len > H + 60) meteors.splice(i, 1);
@@ -79,8 +118,10 @@ function updateSky(dt) {
   if (dissolve >= 0) { dissolve += dt; if (dissolve > 1.4) { dust = []; dissolve = -1; } }
   for (const p of dust) {
     p.px = p.x; p.py = p.y;
-    if (dissolve >= 0) { p.x += p.vx * dt; p.y += p.vy * dt; }
-    else { p.t += dt; const k = clamp((p.t - p.delay) / p.dur, 0, 1), e = 1 - Math.pow(1 - k, 3); p.x = p.sx + (p.tx - p.sx) * e; p.y = p.sy + (p.ty - p.sy) * e; }
+    if (dissolve >= 0) { p.x += p.vx * dt; p.y += p.vy * dt; continue; }
+    p.t += dt;
+    const k = clamp((p.t - p.delay) / p.dur, 0, 1), e = 1 - Math.pow(1 - k, 3), v = 1 - e;
+    p.x = v * v * p.sx + 2 * v * e * p.cx + e * e * p.tx; p.y = v * v * p.sy + 2 * v * e * p.cy + e * e * p.ty;
   }
 }
 
@@ -88,25 +129,82 @@ function drawSky(t) {
   ctx.clearRect(0, 0, W, H);
   for (let i = 0; i < starCount; i++) {
     const s = STARS[i], a = s.a * (reduce ? .8 : .55 + .45 * Math.sin(t * s.sp + s.ph)) * (pal.add ? 1 : .55);
-    ctx.fillStyle = `rgba(${s.g ? pal.gold : pal.star},${a})`;
+    ctx.fillStyle = `rgba(${s.g ? pal.cream : pal.star},${a})`;
     ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill();
+  }
+  if (petalShow > .02) {
+    ctx.fillStyle = `rgb(${pal.accent})`;
+    for (let i = 0, n = small ? 8 : PETALS.length; i < n; i++) {
+      const p = PETALS[i];
+      ctx.save(); ctx.translate(p.x * W + Math.sin(p.ph) * 22, p.y * H); ctx.rotate(p.rot); ctx.globalAlpha = p.a * petalShow;
+      ctx.beginPath(); ctx.moveTo(0, -p.s); ctx.quadraticCurveTo(p.s * .95, -p.s * .15, 0, p.s); ctx.quadraticCurveTo(-p.s * .95, -p.s * .15, 0, -p.s); ctx.fill();
+      ctx.restore();
+    }
   }
   ctx.lineCap = 'round';
   for (const m of meteors) {
     const a = Math.min(1, m.age * 4) * m.o;
     ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.ang);
     const g = ctx.createLinearGradient(0, 0, -m.len, 0);
-    g.addColorStop(0, `rgba(${pal.head},${a})`); g.addColorStop(.25, `rgba(${pal.gold},${a * .7})`); g.addColorStop(1, `rgba(${pal.gold},0)`);
+    g.addColorStop(0, `rgba(${pal.head},${a})`); g.addColorStop(.25, `rgba(${pal.accent},${a * .7})`); g.addColorStop(1, `rgba(${pal.accent},0)`);
     ctx.strokeStyle = g; ctx.lineWidth = m.w; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-m.len, 0); ctx.stroke();
     ctx.fillStyle = `rgba(${pal.head},${a})`; ctx.beginPath(); ctx.arc(0, 0, m.w * 1.25, 0, 6.283); ctx.fill();
     if (m.label) {
       ctx.font = nameFont(m.fs); ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-      if (pal.add) { ctx.shadowColor = `rgba(${pal.gold},.9)`; ctx.shadowBlur = 10; }
+      if (pal.add) { ctx.shadowColor = `rgba(${pal.accent},.9)`; ctx.shadowBlur = 10; }
       ctx.fillStyle = `rgba(${pal.n1},${a * .95})`;
       ctx.fillText(CONFIG.name, -12, -m.fs * .28);
     }
     ctx.restore();
   }
+
+  /* Dồn sự chú ý vào ngôi sao chính: phần còn lại của bầu trời dịu xuống */
+  if (focus > .01) { ctx.fillStyle = pal.add ? `rgba(16,6,22,${.46 * focus})` : `rgba(255,246,241,${.5 * focus})`; ctx.fillRect(0, 0, W, H); }
+
+  if (crater.glow > .01 || (crater.t >= 0 && crater.t < 1.2)) {                /* mặt đất nơi nó rơi: vũng sáng và hai vòng sóng lan ra */
+    const [x, y] = rockAt();
+    ctx.save(); ctx.translate(x, y + rockSize() * .4); ctx.scale(1, .2);
+    if (pal.add) ctx.globalCompositeOperation = 'lighter';
+    if (crater.glow > .01) {
+      const R = clamp(W * .36, 160, 440), g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      g.addColorStop(0, `rgba(${pal.cream},${.5 * crater.glow})`); g.addColorStop(.4, `rgba(${pal.accent},${.22 * crater.glow})`); g.addColorStop(1, `rgba(${pal.accent},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.fill();
+    }
+    for (const lag of [0, .22]) {
+      const k = (crater.t - lag) / .9; if (crater.t < 0 || k <= 0 || k >= 1) continue;
+      ctx.strokeStyle = `rgba(${pal.cream},${.85 * (1 - k)})`; ctx.lineWidth = 2 + 5 * (1 - k);
+      ctx.beginPath(); ctx.arc(0, 0, 30 + Math.max(W, 720) * .62 * (1 - Math.pow(1 - k, 2.4)), 0, 6.283); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (hero.on) {                                                               /* ngôi sao băng chính: đầu sáng rực, đuôi ba lớp, mang theo tên */
+    const tail = clamp(Math.hypot(W, H) * .42, 260, 640), a = Math.min(1, pt * 5);
+    ctx.save(); ctx.translate(hero.x, hero.y); ctx.rotate(hero.ang);
+    if (pal.add) ctx.globalCompositeOperation = 'lighter';
+    for (const [w, al, len] of [[16, .1, .55], [7, .3, .8], [2.6, .95, 1]]) {
+      const g = ctx.createLinearGradient(0, 0, -tail * len, 0);
+      g.addColorStop(0, `rgba(${pal.head},${al * a})`); g.addColorStop(.3, `rgba(${pal.accent},${al * a * .7})`); g.addColorStop(1, `rgba(${pal.accent},0)`);
+      ctx.strokeStyle = g; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-tail * len, 0); ctx.stroke();
+    }
+    const gh = ctx.createRadialGradient(0, 0, 0, 0, 0, 28);
+    gh.addColorStop(0, `rgba(${pal.head},${a})`); gh.addColorStop(.3, `rgba(${pal.cream},${.6 * a})`); gh.addColorStop(1, `rgba(${pal.accent},0)`);
+    ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(0, 0, 28, 0, 6.283); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.font = nameFont(hero.fs); ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    if (pal.add) { ctx.shadowColor = `rgba(${pal.accent},.9)`; ctx.shadowBlur = 14; }
+    ctx.fillStyle = `rgba(${pal.n1},${a})`; ctx.fillText(CONFIG.name, -36, -hero.fs * .36);
+    ctx.restore();
+  }
+
+  if (ring.t >= 0) {                                                           /* vòng sáng lan ra từ thiên thạch vừa mở */
+    const k = Math.min(1, ring.t / 1.3);
+    ctx.save(); if (pal.add) ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(${pal.cream},${.7 * (1 - k)})`; ctx.lineWidth = 2 + 6 * (1 - k);
+    ctx.beginPath(); ctx.arc(ring.x, ring.y, 20 + Math.hypot(W, H) * (1 - Math.pow(1 - k, 3)), 0, 6.283); ctx.stroke();
+    ctx.restore();
+  }
+
   if (dust.length) {
     let c = '';
     for (const p of dust) {

@@ -1,43 +1,52 @@
-/* =====================================================================
-   base.css · Nền tảng dùng chung
-   Bảng màu trời đêm và trời sáng, phông chữ, quy tắc chung, nút biểu tượng tròn,
-   lớp phủ của các màn, hiệu ứng chữ hiện dần. Phải nạp trước các tệp CSS khác.
-   ===================================================================== */
 
 :root {
-  /* Bầu trời Nhân Mã. Nền chàm đêm, chữ màu ánh sao ngà, vàng Mộc tinh làm điểm nhấn, hồng than cho pháo hoa.
-     Bố cục một cột ở giữa như tấm thiệp: chòm sao, tên, ngày, ba ngôi sao để bấm. Chuyển động dồn vào intro, thư, album, điều ước. */
-  --sky: #060513;
-  --sky2: #1c1449;
-  --glow: #4a1c46;
-  --ink: #f6efde;
-  --muted: #a8a0c8;
-  --gold: #e9bb68;
-  --ember: #ff8a6a;
-  --rose: #ff9dbb;
-  --line: rgba(233, 187, 104, .3);
-  --paper: #f8f1e1;
-  --paper-ink: #2a1f57;
-  --env: #2c2268;
-  --env2: #40338f;
+  --sky: #1a0c21;
+  --sky2: #4b1d56;
+  --glow: #b34a7a;
+  --halo: rgba(255, 192, 166, .42);
+  --ink: #fff4ec;
+  --muted: #d0acc1;
+  --accent: #ff9ec4;
+  --accent-deep: #e9558f;
+  --cream: #ffdcc0;
+  --line: rgba(255, 158, 196, .34);
+  --shade: rgba(20, 4, 24, .5);          
+  --glass: rgba(88, 38, 100, .34);       
+  --on-accent: #3a0f2a;                  
+  --name1: linear-gradient(180deg, #fff 12%, #ffe9dc 62%, #ffcfae);
+  --name2: linear-gradient(180deg, #ffd3e4, #ff9ec4 55%, #e9558f);
+
+  /* Giấy, mực, phong bì: giữ nguyên ở cả hai chế độ sáng tối */
+  --paper: #fff8f2;
+  --paper-ink: #4a2a7c;
+  --env: #f6aec7;
+  --env2: #fdd5e2;
+  --env-in: #c4477b;
+  --seal: #cf3a6c;
+
   --display: "Cormorant Garamond", "Times New Roman", serif;
   --body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --script: "Dancing Script", "Cormorant Garamond", cursive;
+  --hand: "Playwrite VN", "Dancing Script", cursive;   /* chữ viết tay của lá thư */
   color-scheme: dark;
 }
 
 :root[data-sky="dawn"] {
-  --sky: #f4eaf5;
-  --sky2: #fbdfcf;
-  --glow: #f1c2d3;
-  --ink: #211849;
-  --muted: #5d5487;
-  --gold: #9c6610;
-  --ember: #c5482b;
-  --rose: #bf3f6b;
-  --line: rgba(156, 102, 16, .36);
-  --env: #3a2e86;
-  --env2: #5345ad;
+  --sky: #fff4ef;
+  --sky2: #ffd0df;
+  --glow: #ffd7b4;
+  --halo: rgba(255, 255, 255, .75);
+  --ink: #4a1f44;
+  --muted: #8f6079;
+  --accent: #d6457d;
+  --accent-deep: #ad2a61;
+  --cream: #b6722a;
+  --line: rgba(214, 69, 125, .34);
+  --shade: rgba(150, 60, 110, .22);
+  --glass: rgba(255, 255, 255, .55);
+  --on-accent: #fff;
+  --name1: linear-gradient(180deg, #6a2c60, #3c1838);
+  --name2: linear-gradient(180deg, #ee6aa0, #ad2a61);
   color-scheme: light;
 }
 
@@ -60,18 +69,20 @@ body {
   overflow-x: hidden;
 }
 
+/* Nền trời: quầng tím phía trên, ráng hồng và một vệt sáng ấm ở chân trời */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(120% 75% at 50% -18%, var(--sky2), transparent 64%),
-    radial-gradient(95% 55% at 50% 120%, var(--glow), transparent 62%);
+    radial-gradient(125% 78% at 50% -18%, var(--sky2), transparent 68%),
+    radial-gradient(50% 22% at 50% 104%, var(--halo), transparent 72%),
+    radial-gradient(105% 54% at 50% 114%, var(--glow), transparent 70%);
 }
 
 [hidden] {
-  display: none!important;
+  display: none !important;
 }
 
 button {
@@ -95,8 +106,18 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Chỉ dành cho trình đọc màn hình */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 ::view-transition-old(root), ::view-transition-new(root) {
@@ -104,10 +125,29 @@ svg {
   mix-blend-mode: normal;
 }
 
+.vt-scene::view-transition-new(root) {
+  animation: vtIn .5s ease both;
+}
+
+.vt-scene::view-transition-group(*) {
+  animation-duration: .6s;
+  animation-timing-function: cubic-bezier(.3, .1, .2, 1);
+}
+
+.vt-scene .ov, .vt-scene .page {
+  transition: none !important;
+}
+
+@keyframes vtIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation: none!important;
-    transition: none!important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -132,8 +172,8 @@ svg {
 }
 
 .ico:hover {
-  color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .ico:active {
@@ -145,7 +185,7 @@ svg {
   pointer-events: none;
 }
 
-/* Lớp phủ của các màn: thư, album, điều ước */
+/* Lớp phủ của các màn: thư, album, lời chúc, điều ước */
 .ov {
   position: fixed;
   inset: 0;
@@ -166,7 +206,7 @@ svg {
   z-index: 6;
 }
 
-/* Chữ hiện dần từng từ: dùng cho thư và lời ước */
+/* Chữ hiện dần từng từ: dùng cho lời ước */
 .w {
   display: inline-block;
 }
@@ -179,7 +219,7 @@ svg {
   }
 }
 
-/* Vòng sáng lan ra: nút Mở thư và ngôi sao ở màn mở đầu */
+/* Vòng sáng lan ra: dấu sáp */
 @keyframes ring {
   0% {
     transform: scale(.92);
@@ -188,5 +228,17 @@ svg {
   100% {
     transform: scale(1.55);
     opacity: 0;
+  }
+}
+
+/* Ngôi sao bốn cánh nhấp nháy ở góc tên */
+@keyframes glint {
+  0%, 100% {
+    transform: scale(.4) rotate(0);
+    opacity: .3;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
   }
 }

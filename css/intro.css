@@ -1,15 +1,11 @@
-/* =====================================================================
-   intro.css · Màn mở đầu
-   Màn "Gửi Linh Linh, chạm để mở" và nút bỏ qua. Mưa sao băng vẽ bằng canvas trong js/sky.js.
-   ===================================================================== */
-
-/* Màn chạm để mở */
 .gate {
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: grid;
-  place-items: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   transition: opacity .9s ease;
 }
 
@@ -18,82 +14,307 @@
   pointer-events: none;
 }
 
-.gate-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.3rem;
-  padding: 2rem;
-  border: 0;
-  background: none;
-  color: var(--ink);
-}
-
-.gate-star {
-  position: relative;
-  width: 5.6rem;
-  height: 5.6rem;
-  display: grid;
-  place-items: center;
-  color: var(--gold);
-}
-
-.gate-star svg {
-  width: 2.5rem;
-  height: 2.5rem;
-  filter: drop-shadow(0 0 14px var(--gold));
-  animation: beat 2.4s ease-in-out infinite;
-}
-
-.gate-star::before, .gate-star::after {
-  content: "";
+#gateCv {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--gold);
-  opacity: 0;
-  animation: ring 2.8s ease-out infinite;
-}
-
-.gate-star::after {
-  animation-delay: 1.4s;
-}
-
-@keyframes beat {
-  50% {
-    transform: scale(1.22) rotate(45deg);
-  }
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .gate-to {
-  font: italic 300 clamp(2.1rem, 8.5vw, 3.3rem)/1.1 var(--display);
+  position: absolute;
+  top: clamp(2.6rem, 11vh, 6.5rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font: 700 clamp(1.7rem, 6.4vw, 2.7rem)/1 var(--script);
+  color: var(--ink);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
-.gate-tap {
+.hold {                                /* vùng bấm tròn trùng với vòng sao, cỡ do js/gate.js đặt */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--hold, 300px);
+  height: var(--hold, 300px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.hold:focus-visible {
+  outline-offset: -10px;
+}
+
+.gate-tip, .rock-tip {
   font-size: .7rem;
   font-weight: 400;
-  letter-spacing: .42em;
-  margin-right: -.42em;
+  letter-spacing: .34em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--gold);
+  color: var(--ink);
+  animation: breathe 2.6s ease-in-out infinite;
 }
 
-/* Nút bỏ qua intro */
-.skip {
+.gate-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(1.4rem, 7vh, 4rem);
+  margin: 0;
+  padding-left: .34em;
+  text-align: center;
+}
+
+.gate.holding .gate-tip {
+  animation: none;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: .4;
+  }
+}
+
+/* Thiên thạch: khối đá nhiều mặt có vết nứt phát sáng, nằm trên một vũng sáng */
+.rock {
   position: fixed;
-  right: clamp(.8rem, 3vw, 2rem);
-  bottom: clamp(.8rem, 3vw, 2rem);
-  z-index: 40;
-  padding: .6rem .4rem;
+  left: 50%;
+  top: 76%;
+  z-index: 55;
+  width: clamp(7rem, min(36vw, 25vh), 12rem);
+  padding: 0;
   border: 0;
   background: none;
-  font-size: .7rem;
-  letter-spacing: .24em;
+  transform: translate(-50%, -50%);
+  touch-action: manipulation;
+  transition: opacity .7s ease;
+}
+
+.rock svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 60%, transparent));
+  animation: rockLand .7s cubic-bezier(.2, 1.5, .4, 1) both, rockBob 3.4s ease-in-out .7s infinite;
+}
+
+@keyframes rockLand {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(.5);
+  }
+}
+
+@keyframes rockBob {
+  50% {
+    transform: translateY(-5px) rotate(-1.2deg);
+  }
+}
+
+.rock::before {
+  content: "";
+  position: absolute;
+  left: -45%;
+  right: -45%;
+  bottom: -9%;
+  z-index: -1;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cream) 55%, transparent), color-mix(in srgb, var(--accent) 30%, transparent) 45%, transparent);
+  animation: pool 2.4s ease-in-out infinite;
+  transition: opacity .3s;
+}
+
+@keyframes pool {
+  50% {
+    opacity: .55;
+    transform: scaleX(.92);
+  }
+}
+
+.rk-l, .rk-r {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1), opacity .6s .3s;
+}
+
+.rk-vein {
+  fill: none;
+  stroke: rgba(255, 226, 240, .22);
+  stroke-width: 1;
+}
+
+.rk-crack {
+  fill: none;
+  stroke: #fff3e8;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px #ffb6d3) drop-shadow(0 0 12px #ff8fbb);
+  animation: crackGlow 1.8s ease-in-out infinite;
+  transition: opacity .25s;
+}
+
+@keyframes crackGlow {
+  50% {
+    stroke-width: 3.6;
+    opacity: .75;
+  }
+}
+
+.rk-core {
+  opacity: 0;
+  transform-origin: 100px 92px;
+  transform: scale(.5);
+  transition: opacity .5s, transform 1s cubic-bezier(.2, .8, .2, 1);
+}
+
+.rock:focus-visible {                  /* không dùng khung viền: lõi sáng lên là dấu hiệu đang được chọn */
+  outline: none;
+}
+
+.rock:hover .rk-core, .rock:focus-visible .rk-core {
+  opacity: .45;
+}
+
+.rock-tip {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: clamp(.6rem, 2.4vh, 1.3rem);
+  padding-left: .34em;
+  transform: translateX(-50%);
+  transition: opacity .25s;
+}
+
+/* Chạm vào: hai nửa tách ra hai bên, lõi sáng bừng lên rồi cả khối tan đi */
+.rock.open {
+  pointer-events: none;
+}
+
+.rock.open svg {
+  animation: none;
+}
+
+.rock.open .rk-l {
+  transform: translate(-48px, 12px) rotate(-18deg);
+  opacity: 0;
+}
+
+.rock.open .rk-r {
+  transform: translate(48px, 12px) rotate(18deg);
+  opacity: 0;
+}
+
+.rock.open .rk-core {
+  opacity: 1;
+  transform: scale(2.8);
+}
+
+.rock.open .rk-crack, .rock.open .rock-tip, .rock.open::before {
+  opacity: 0;
+  animation: none;
+}
+
+.rock.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Quầng chớp: ngắn khi sao băng chạm đất (hit), rộng và lâu hơn khi thiên thạch mở (bloom) */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: var(--fx, 50%) var(--fy, 76%);
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 76%), rgba(255, 255, 255, .95), color-mix(in srgb, var(--cream) 70%, transparent) 16%, color-mix(in srgb, var(--accent) 38%, transparent) 40%, transparent 68%);
+}
+
+.flash.hit {
+  animation: flashHit .7s ease-out both;
+}
+
+.flash.bloom {
+  animation: flashBloom 1.5s ease-out both;
+}
+
+@keyframes flashHit {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: .9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flashBloom {
+  0% {
+    opacity: 0;
+    transform: scale(.4);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* Mặt đất rung lên khi sao băng chạm đất */
+.quake #sky, .quake #fx {
+  animation: quake .55s linear;
+}
+
+@keyframes quake {
+  10% {
+    transform: translate(-7px, 5px);
+  }
+  25% {
+    transform: translate(6px, -6px);
+  }
+  40% {
+    transform: translate(-5px, 3px);
+  }
+  55% {
+    transform: translate(4px, -2px);
+  }
+  70% {
+    transform: translate(-2px, 2px);
+  }
+  85% {
+    transform: translate(1px, -1px);
+  }
+}
+
+/* Nút Bỏ qua */
+.skip {
+  position: fixed;
+  right: clamp(.6rem, 2.4vw, 1.6rem);
+  top: clamp(.5rem, 1.8vw, 1.2rem);
+  z-index: 62;
+  padding: .7rem .9rem;
+  border: 0;
+  background: none;
+  font-size: .62rem;
+  letter-spacing: .3em;
   text-transform: uppercase;
   color: var(--muted);
+  transition: color .3s;
 }
 
 .skip:hover {
-  color: var(--gold);
+  color: var(--accent);
 }

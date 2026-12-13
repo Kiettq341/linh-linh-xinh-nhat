@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linh Linh xinh nhat</title>
-<meta name="claude:search" content="Trang chúc mừng sinh nhật theo chủ đề bầu trời đêm cung Nhân Mã. Người xem chạm để mở, xem mưa sao băng mang tên rồi mở lá thư trong phong bì có dấu sáp, lướt album ảnh và video, bắn mũi tên điều ước thành pháo hoa, bật tắt nhạc hộp và đổi nền sáng tối. Có đồng hồ đếm ngược đến ngày 20 tháng 12. Thiệp sinh nhật online, birthday greeting page.">
-<!-- Phông chữ -->
+<meta name="claude:search" content="Trang chúc mừng sinh nhật của Linh Linh Cute ">
+<meta name="theme-color" content="#1a0c21">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff9ec4' d='M16 2c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14z'/%3E%3C/svg%3E">
+<!-- Phông chữ. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300;1,500&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
-<!-- Đánh dấu "đang ở màn mở đầu" trước khi trang kịp vẽ, để trang chính không nháy lên -->
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+VN:wght@100..400&display=swap" rel="stylesheet">
+<!-- Đánh dấu -->
 <script>document.documentElement.classList.add('intro')</script>
-<!-- CSS: mỗi tệp lo một phần của trang, base.css phải đứng đầu -->
+<!-- CSS -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/intro.css">
@@ -21,126 +24,208 @@
 </head>
 <body>
 
-<!-- Bộ biểu tượng SVG dùng chung -->
+<!-- Bộ biểu tượng  -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="sgr" viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M11 5h8v8M7.5 10.5l6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5c.7 6 3.5 8.8 9.5 9.5-6 .7-8.8 3.5-9.5 9.5-.7-6-3.5-8.8-9.5-9.5 6-.7 8.8-3.5 9.5-9.500z"/></symbol>
+  <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 3v4.500M12 16.500V21M3 12h4.500M16.5 12H21M5.6 5.600l3.2 3.200M15.2 15.200l3.2 3.200M5.6 18.400l3.2-3.200M15.2 8.800l3.2-3.2"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17zM3.5 6.5l8.5 6.5 8.5-6.5"/></symbol>
   <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.5" r="1.1"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.5 12H21M5.6 5.600l1.8 1.800M16.6 16.600l1.8 1.800M5.6 18.400l1.8-1.800M16.6 7.400l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.200A8 8 0 0 1 9.8 4.500a8 8 0 1 0 9.7 9.700z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
-  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
-  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
-  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
-  <symbol id="i-star4" viewBox="0 0 24 24"><path d="M12 1.5C12.9 7.5 14.6 10.1 22.5 12 14.6 13.9 12.9 16.5 12 22.5 11.1 16.5 9.4 13.9 1.5 12 9.4 10.1 11.1 7.5 12 1.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" fill="currentColor" stroke="none"/></symbol>
+  <!-- Chòm Nhân Mã:-->
+  <symbol id="sgr-sky" viewBox="20 36 324 186">
+    <path vector-effect="non-scaling-stroke" d="M268 106 210 134 200 54 268 106M210 134 182 204 114 172 210 134M114 172 64 182 38 122 86 90 114 172M86 90 200 54"/>
+    <path vector-effect="non-scaling-stroke" d="M210 134 326 78M326 78l-10 11.500M326 78l-15.2.7"/>
+    <circle fill="currentColor" stroke="none" cx="200" cy="54" r="7.5"/><circle fill="currentColor" stroke="none" cx="64" cy="182" r="6.8"/><circle fill="currentColor" stroke="none" cx="268" cy="106" r="5.4"/><circle fill="currentColor" stroke="none" cx="210" cy="134" r="6"/>
+    <circle fill="currentColor" stroke="none" cx="182" cy="204" r="5.6"/><circle fill="currentColor" stroke="none" cx="114" cy="172" r="5.2"/><circle fill="currentColor" stroke="none" cx="38" cy="122" r="5.2"/><circle fill="currentColor" stroke="none" cx="86" cy="90" r="6.4"/>
+  </symbol>
 </svg>
 
-<!-- Hai lớp canvas: bầu trời phía sau, hiệu ứng phía trước -->
+<!-- canvas -->
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<!-- Trang chính -->
+<!-- Trang chính-->
 <div class="page" id="page">
-  <div class="tools" style="--k:6">
+  <div class="tools">
     <button class="ico eqb" id="musicBtn" type="button" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button class="ico" id="themeBtn" type="button" aria-pressed="false" aria-label="Đổi sang trời sáng" title="Sáng hoặc tối"><svg class="i" aria-hidden="true"><use id="themeIcon" href="#i-sun"/></svg></button>
   </div>
   <main class="hero">
-    <figure class="const" id="const" style="--k:0" aria-hidden="true">
-      <svg viewBox="20 36 324 186">
-        <path class="ln" pathLength="1" d="M268 106 210 134 200 54 268 106M210 134 182 204 114 172 210 134M114 172 64 182 38 122 86 90 114 172M86 90 200 54"/>
-        <path class="arrow" pathLength="1" d="M210 134 326 78M326 78l-10 11.5M326 78l-15.2.7"/>
-        <circle class="big" cx="200" cy="54" r="4.2"/><circle class="big" cx="64" cy="182" r="3.8" style="animation-delay:-1.2s"/>
-        <circle cx="268" cy="106" r="2.6" style="animation-delay:-.6s"/><circle cx="210" cy="134" r="3" style="animation-delay:-2s"/>
-        <circle cx="182" cy="204" r="2.8" style="animation-delay:-1.6s"/><circle cx="114" cy="172" r="2.4" style="animation-delay:-.3s"/>
-        <circle cx="38" cy="122" r="2.4" style="animation-delay:-2.6s"/><circle class="big" cx="86" cy="90" r="3.2" style="animation-delay:-.9s"/>
+    <!-- Huy hiệu -->
+    <div class="crest" id="crest" style="--k:0" aria-hidden="true">
+      <svg class="orbit" viewBox="0 0 200 200">
+        <circle class="o1" cx="100" cy="100" r="62"/>
+        <circle class="o2" cx="100" cy="100" r="80"/>
+        <circle class="o3" cx="100" cy="100" r="97"/>
+        <g class="p1"><circle cx="162" cy="100" r="2.6"/></g>
+        <g class="p2"><circle cx="100" cy="20" r="1.9"/></g>
       </svg>
-    </figure>
+      <div class="disc" id="disc"><svg class="i" aria-hidden="true"><use href="#sgr-sky"/></svg></div>
+    </div>
     <p class="eyebrow" style="--k:1"><span>Chúc mừng sinh nhật</span></p>
     <h1><span class="n1">Linh</span> <span class="n2">Linh</span></h1>
-    <p class="date" style="--k:2"><span>20 · 12</span></p>
-    <p class="count" id="count" style="--k:3"></p>
-    <nav class="acts" style="--k:4" aria-label="Quà sinh nhật">
-      <button class="orb" id="galBtn" type="button"><span class="slot"><span class="ball"><svg class="i" aria-hidden="true"><use href="#i-photo"/></svg></span></span><span class="lbl">Xem ảnh</span></button>
-      <button class="orb main" id="letterBtn" type="button"><span class="slot"><span class="ball"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span></span><span class="lbl">Mở thư</span></button>
-      <button class="orb" id="wishBtn" type="button"><span class="slot"><span class="ball"><svg class="i" aria-hidden="true"><use href="#sgr"/></svg></span></span><span class="lbl">Điều ước</span></button>
+    <p class="date" style="--k:3"><span>20 · 12</span></p>
+    <div class="count" id="count" style="--k:4" role="timer" aria-label="Đếm ngược tới sinh nhật"></div>
+    <nav class="acts" style="--k:5" aria-label="Quà sinh nhật">
+      <button class="tile main" id="letterBtn" type="button"><span class="tile-ic"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="tile-tx">Mở thư</span></button>
+      <button class="tile" id="galBtn" type="button"><span class="tile-ic"><svg class="i" aria-hidden="true"><use href="#i-photo"/></svg></span><span class="tile-tx">Xem ảnh</span></button>
+      <button class="tile" id="greetBtn" type="button"><span class="tile-ic"><svg class="i" aria-hidden="true"><use href="#sgr"/></svg></span><span class="tile-tx">Lời chúc</span></button>
+      <button class="tile" id="wishBtn" type="button"><span class="tile-ic"><svg class="i" aria-hidden="true"><use href="#i-burst"/></svg></span><span class="tile-tx">Điều ước</span></button>
     </nav>
   </main>
 </div>
 
 <!-- Màn mở đầu -->
 <div class="gate" id="gate" hidden>
-  <button class="gate-btn" id="gateBtn" type="button">
-    <span class="gate-star"><svg aria-hidden="true"><use href="#i-star4"/></svg></span>
-    <span class="gate-to">Gửi Linh Linh</span>
-    <span class="gate-tap">Chạm để mở</span>
-  </button>
+  <p class="gate-to">Gửi Linh Linh</p>
+  <canvas id="gateCv" aria-hidden="true"></canvas>
+  <button class="hold" id="hold" type="button" aria-label="Chạm và giữ để mở"></button>
+  <p class="gate-tip" id="gateTip" aria-live="polite">Chạm và giữ</p>
 </div>
+
+<!-- Thiên thạch rơi -->
+<button class="rock" id="rock" type="button" hidden aria-label="Chạm vào thiên thạch để mở">
+  <svg viewBox="0 0 200 180" aria-hidden="true">
+    <defs>
+      <radialGradient id="rockCore"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe3ee"/><stop offset=".7" stop-color="#ff9ec4" stop-opacity=".55"/><stop offset="1" stop-color="#ff9ec4" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle class="rk-core" cx="100" cy="92" r="58" fill="url(#rockCore)"/>
+    <g class="rk-l">
+      <path fill="#9a6aa8" d="M100 14 62 30 70 62 92 44z"/><path fill="#5f3669" d="M62 30 36 50 20 84 58 90 70 62z"/><path fill="#74488a" d="M70 62 92 44 108 70 94 98 58 90z"/>
+      <path fill="#3c1e46" d="M20 84 30 128 66 158 72 122 58 90z"/><path fill="#4d2859" d="M58 90 94 98 106 128 112 166 66 158 72 122z"/>
+      <path class="rk-vein" d="M62 30 70 62 58 90 72 122 66 158M70 62 92 44M58 90 20 84M58 90 94 98M72 122 106 128"/>
+    </g>
+    <g class="rk-r">
+      <path fill="#b27fb6" d="M100 14 142 26 132 58 108 70 92 44z"/><path fill="#5c3165" d="M142 26 172 62 180 104 146 96 132 58z"/><path fill="#7f4f8c" d="M132 58 146 96 106 128 94 98 108 70z"/>
+      <path fill="#46224f" d="M146 96 180 104 160 146 112 166 106 128z"/>
+      <path class="rk-vein" d="M142 26 132 58 146 96 160 146M132 58 108 70M146 96 180 104M146 96 106 128"/>
+    </g>
+    <path class="rk-crack" d="M100 14 92 44 108 70 94 98 106 128 112 166"/>
+  </svg>
+  <span class="rock-tip">Chạm để mở</span>
+</button>
+<i class="flash" id="flash" aria-hidden="true"></i>
 <button class="skip" id="skipBtn" type="button" hidden>Bỏ qua</button>
 
 <!-- Màn thư -->
 <div class="ov" id="letterOv" role="dialog" aria-modal="true" aria-label="Lá thư gửi Linh Linh" hidden>
-  <button class="ico close" type="button" data-close aria-label="Đóng thư"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="ov-btns">
+    <button class="ico" id="penFast" type="button" aria-label="Hiện hết thư ngay" title="Hiện hết thư" hidden><svg class="i" aria-hidden="true"><use href="#i-fast"/></svg></button>
+    <button class="ico" type="button" data-close aria-label="Đóng thư"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
   <div class="stage">
+    <!-- Phong bì -->
     <div class="env" id="env">
-      <div class="env-back"></div>
-      <div class="env-mini" id="mini"></div>
-      <div class="env-front"></div>
-      <div class="env-flap"></div>
-      <button class="seal" id="seal" type="button" aria-label="Bẻ dấu sáp để mở thư"><i><svg class="i" aria-hidden="true"><use href="#sgr"/></svg></i><i><svg class="i" aria-hidden="true"><use href="#sgr"/></svg></i></button>
+      <div class="env-bob">
+        <div class="env-card">
+          <div class="env-face env-front">
+            <span class="env-stamp"><svg class="i" aria-hidden="true"><use href="#sgr-sky"/></svg></span>
+            <span class="env-mark">20 · 12</span>
+            <span class="env-to">Gửi Linh Linh</span>
+          </div>
+          <div class="env-face env-rear">
+            <div class="env-in"></div>
+            <div class="env-flap"><i class="f-out"></i><i class="f-in"></i></div>
+            <div class="env-note" id="note"></div>
+            <div class="env-pocket"></div>
+            <button class="seal" id="seal" type="button" aria-label="Bẻ dấu sáp để mở thư" disabled><i><svg class="i" aria-hidden="true"><use href="#sgr"/></svg></i><i><svg class="i" aria-hidden="true"><use href="#sgr"/></svg></i></button>
+          </div>
+        </div>
+      </div>
     </div>
     <p class="hint" id="hint">Chạm vào dấu sáp</p>
-    <article class="sheet pre" id="sheet" tabindex="-1"></article>
+    <div class="fold" id="fold" aria-hidden="true"><i class="fold-mid"></i><i class="fold-bot"></i><i class="fold-top"></i></div>
+    <!-- Trang thư-->
+    <article class="sheet" id="sheet" tabindex="-1"></article>
+  </div>
+  <!-- Cây bút -->
+  <div class="pen" id="pen" aria-hidden="true">
+    <svg viewBox="0 0 120 120">
+      <defs>
+        <linearGradient id="penBar" gradientUnits="userSpaceOnUse" x1="0" y1="-7.5" x2="0" y2="7.5"><stop offset="0" stop-color="#ffd3e2"/><stop offset=".45" stop-color="#ff8fbb"/><stop offset="1" stop-color="#c2407a"/></linearGradient>
+        <linearGradient id="penNib" gradientUnits="userSpaceOnUse" x1="0" y1="-6" x2="0" y2="6"><stop offset="0" stop-color="#fff1cf"/><stop offset=".5" stop-color="#f0c98a"/><stop offset="1" stop-color="#b98a45"/></linearGradient>
+      </defs>
+      <g transform="translate(6 114) rotate(-45)">
+        <path d="M0 0 20 -5.6 24.5 0 20 5.6Z" fill="url(#penNib)"/>
+        <path d="M3 0H16" stroke="#7d5220" stroke-width=".8" stroke-linecap="round"/><circle cx="16.5" cy="0" r="1.1" fill="#7d5220"/>
+        <path d="M23 -5.4 38 -7V7L23 5.4Z" fill="#3b1838"/>
+        <rect x="38" y="-7.7" width="3.2" height="15.4" rx="1" fill="url(#penNib)"/>
+        <rect x="41" y="-7.5" width="80" height="15" rx="6.5" fill="url(#penBar)"/>
+        <rect x="97" y="-7.8" width="3.6" height="15.6" rx="1" fill="url(#penNib)"/>
+        <path d="M47 -4.3H92" stroke="#fff" stroke-opacity=".6" stroke-width="1.7" stroke-linecap="round"/>
+      </g>
+    </svg>
   </div>
 </div>
 
 <!-- Màn album -->
 <div class="ov gal" id="galOv" role="dialog" aria-modal="true" aria-label="Album ảnh của Linh Linh" hidden>
-  <div class="amb" id="amb"></div>
-  <ul class="track" id="track" tabindex="0" aria-label="Lướt ngang để xem ảnh"></ul>
   <div class="gal-top">
-    <div class="num" id="num"></div>
-    <div class="gal-btns">
-      <button class="ico" id="fullBtn" type="button" aria-pressed="false" aria-label="Phóng to hoặc thu nhỏ"><svg class="i i-expand" aria-hidden="true"><use href="#i-expand"/></svg><svg class="i i-shrink" aria-hidden="true"><use href="#i-shrink"/></svg></button>
-      <button class="ico" type="button" data-close aria-label="Đóng album"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
-    </div>
+    <div class="num" id="num" aria-live="polite"></div>
+    <button class="ico" type="button" data-close aria-label="Đóng album"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
-  <div class="gal-foot">
-    <p class="cap" id="cap" aria-live="polite"></p>
-    <div class="gal-nav">
-      <button class="ico" type="button" id="prev" aria-label="Ảnh trước"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
-      <div class="bar"><i id="barFill"></i></div>
-      <button class="ico" type="button" id="next" aria-label="Ảnh sau"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
-    </div>
+  <div class="wall" id="wall"></div>
+  <div class="lb" id="lb" hidden>
+    <button class="lb-bg" id="lbBg" type="button" aria-label="Thu nhỏ ảnh"></button>
+    <figure class="lb-fig">
+      <div class="lb-media" id="lbMedia"></div>
+      <figcaption class="cap" id="cap" aria-live="polite"></figcaption>
+    </figure>
+    <button class="ico lb-prev" type="button" id="prev" aria-label="Ảnh trước"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+    <button class="ico lb-next" type="button" id="next" aria-label="Ảnh sau"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+  </div>
+</div>
+
+<!-- Màn lời chúc -->
+<div class="ov" id="greetOv" role="dialog" aria-modal="true" aria-label="Lời chúc gửi Linh Linh" hidden>
+  <button class="ico close" type="button" data-close aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="wish-box" id="greetBox">
+    <p class="wish-text" id="greetText" aria-live="polite"></p>
+    <button class="pill" id="greetMore" type="button"><svg class="i" aria-hidden="true"><use href="#sgr"/></svg>Lời chúc khác</button>
   </div>
 </div>
 
 <!-- Màn điều ước -->
-<div class="ov" id="wishOv" role="dialog" aria-modal="true" aria-label="Điều ước gửi Linh Linh" hidden>
+<div class="ov wish" id="wishOv" role="dialog" aria-modal="true" aria-label="Điều ước của Linh Linh" hidden>
   <button class="ico close" type="button" data-close aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
-  <div class="wish-box" id="wishBox">
-    <p class="wish-text" id="wishText" aria-live="polite"></p>
-    <button class="pill" id="wishMore" type="button"><svg class="i" aria-hidden="true"><use href="#sgr"/></svg>Ước thêm</button>
+  <p class="wish-text sky-wish" id="skyWish" aria-live="polite"></p>
+  <form class="slip" id="slip" autocomplete="off">
+    <label class="slip-h" for="wishIn">Điều ước của Linh</label>
+    <textarea id="wishIn" name="wish" rows="3" maxlength="140" placeholder="Viết điều ước vào đây…" required></textarea>
+    <p class="slip-note" id="slipNote" hidden>Điều ước này sẽ thành hiện thực nếu bạn thực sự tin vào nó.</p>
+    <button class="pill go" id="loadBtn" type="submit"><svg class="i" aria-hidden="true"><use href="#i-burst"/></svg>Nạp vào pháo</button>
+  </form>
+  <div class="pad" id="pad">
+    <i class="shellball" id="shellBall" aria-hidden="true"></i>
+    <div class="mortar" id="mortar" aria-hidden="true"><i class="m-glow"></i><i class="m-tube"></i><i class="m-lip"></i><i class="m-foot"></i></div>
   </div>
+  <button class="fire" id="fireBtn" type="button" hidden>Bắn lên trời</button>
+  <button class="relink" id="editBtn" type="button" hidden>Viết lại</button>
+  <button class="pill again" id="againBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-burst"/></svg>Ước thêm điều nữa</button>
 </div>
 
-<!-- JavaScript: giữ đúng thứ tự này, tệp sau dùng biến và hàm của tệp trước -->
+<!-- JavaScript -->
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/effects.js"></script>
 <script src="js/music.js"></script>
+<script src="js/gate.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/countdown.js"></script>
+<script src="js/home.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/letter.js"></script>
 <script src="js/gallery.js"></script>
+<script src="js/greet.js"></script>
 <script src="js/wish.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -1,190 +1,374 @@
-/* =====================================================================
-   letter.css · Lá thư
-   Phong bì, dấu sáp, trang thư và toàn bộ chuyển động của chúng.
-   ===================================================================== */
-
-/* Khung màn thư */
 #letterOv {
   display: grid;
-  grid-template: minmax(0, 1fr)/minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 3.2rem clamp(.8rem, 3vw, 2rem) clamp(.8rem, 3vw, 1.6rem);
+}
+
+.ov-btns {
+  position: absolute;
+  top: clamp(.5rem, 1.6vw, 1rem);
+  right: clamp(.7rem, 2.4vw, 1.4rem);
+  z-index: 9;
+  display: flex;
+  gap: .2rem;
 }
 
 .stage {
   position: relative;
   width: min(100%, 640px);
-  height: min(100%, 820px);
+  height: min(100%, 840px);
   display: grid;
-  grid-template: minmax(0, 1fr)/minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  perspective: 1100px;
 }
 
-/* Phong bì: bay tới, lơ lửng, mở nắp, thư trượt ra, rơi xuống */
+/* Quầng sáng hồng phía sau phong bì và trang thư */
+.stage::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: min(130%, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 62%);
+  pointer-events: none;
+}
+
+/* Phong bì: lượn tới, lơ lửng, lật mặt, rồi trượt xuống khi thư đã ra */
 .env {
-  grid-area: 1/1;
+  grid-area: 1 / 1;
   position: relative;
-  width: min(74vw, 340px);
-  aspect-ratio: 3/2;
+  z-index: 2;
+  width: min(78vw, 46vh, 420px);
+  aspect-ratio: 3 / 2;
   opacity: 0;
-  perspective: 900px;
-  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, .45));
 }
 
 .env.in {
   opacity: 1;
 }
 
-.env.fly {
-  animation: fly 1.35s cubic-bezier(.25, .7, .2, 1) both;
+.env.arrive {
+  animation: envArrive 1.55s cubic-bezier(.22, .7, .2, 1) both;
 }
 
-.env.bob {
-  animation: bob 3.2s ease-in-out infinite;
-}
-
-.env.drop {
-  transform: translateY(70vh) rotate(14deg) scale(.8);
-  opacity: 0;
-  transition: transform .95s cubic-bezier(.6, 0, .8, .4), opacity .8s .15s;
-}
-
-@keyframes fly {
-  0% {
+@keyframes envArrive {
+  from {
     opacity: 0;
-    transform: translate3d(62vw, -66vh, -400px) rotateY(900deg) rotateZ(38deg) scale(.12);
+    transform: translate(-44vw, 32vh) rotate(-22deg) scale(.4);
   }
-  12% {
+  55% {
     opacity: 1;
-  }
-  68% {
-    transform: translate3d(-3vw, 3vh, 0) rotateY(0) rotateZ(-9deg) scale(1.08);
-  }
-  84% {
-    transform: translate3d(1vw, -1vh, 0) rotateZ(4deg) scale(.97);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
   }
 }
 
-@keyframes bob {
+.env.away {
+  opacity: 0;
+  transform: translateY(58vh) rotate(9deg) scale(.86);
+  transition: transform 1.05s cubic-bezier(.55, 0, .8, .4), opacity .7s .3s;
+}
+
+.env-bob {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+}
+
+.env.float .env-bob {
+  animation: envFloat 3.8s ease-in-out infinite;
+}
+
+.env.open .env-bob {
+  animation-play-state: paused;                     /* đang mở nắp thì phong bì đứng yên */
+}
+
+@keyframes envFloat {
   50% {
     transform: translateY(-9px) rotate(-1.2deg);
   }
 }
 
-.env-back, .env-front, .env-flap, .env-mini {
+.env-card {
   position: absolute;
-}
-
-.env-back {
   inset: 0;
-  border-radius: 5px;
-  background: linear-gradient(160deg, #17113d, #221a57);
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(.35, .05, .2, 1);
 }
 
-.env-mini {
-  left: 6%;
-  right: 6%;
-  top: 7%;
-  bottom: 5%;
-  z-index: 2;
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(transparent 0 13px, rgba(42, 31, 87, .16) 13px 14px) 0 22px/100% 100% no-repeat,
-    var(--paper);
-  transition: transform .95s cubic-bezier(.2, .85, .25, 1);
+.env.flipped .env-card {
+  transform: rotateY(180deg);
 }
 
-.env.rise .env-mini {
-  transform: translateY(-62%);
+.env-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
+/* Mặt trước: giấy hồng kem, viền mảnh, tem chòm sao, dấu bưu điện, dòng đề tên */
 .env-front {
-  inset: 0;
-  z-index: 3;
-  border-radius: 5px;
-  background: linear-gradient(170deg, var(--env2), var(--env));
-  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, var(--env2), var(--env) 85%);
+  box-shadow: 0 26px 46px var(--shade), inset 0 0 0 1px rgba(255, 255, 255, .5);
 }
 
-.env-front::after {
+.env-front::before {
+  content: "";
+  position: absolute;
+  inset: 5.5%;
+  border: 1px solid rgba(160, 60, 110, .32);
+  border-radius: 4px;
+}
+
+.env-to {
+  font: 700 clamp(1.5rem, 7vw, 2.2rem)/1 var(--script);
+  color: #8c2c5e;
+  transform: rotate(-3deg);
+}
+
+.env-stamp {
+  position: absolute;
+  top: 11%;
+  right: 9%;
+  width: 16%;
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--paper);
+  outline: 2px dotted var(--paper);
+  outline-offset: 1px;
+  box-shadow: 0 2px 6px rgba(90, 20, 60, .3);
+  color: var(--seal);
+  transform: rotate(5deg);
+}
+
+.env-stamp svg {
+  width: 80%;
+  height: auto;
+  aspect-ratio: 324 / 186;
+  stroke-width: 1;
+}
+
+.env-mark {
+  position: absolute;
+  top: 16%;
+  right: 21%;
+  width: 15%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(140, 44, 94, .45);
+  border-radius: 50%;
+  font: 500 clamp(.38rem, 1.7vw, .52rem)/1 var(--body);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  color: rgba(140, 44, 94, .7);
+  transform: rotate(-14deg);
+}
+
+/* Mặt sau, xếp từ trong ra ngoài: lòng phong bì, nắp (khi đã mở), lá thư, túi thư, nắp (khi còn đóng), dấu sáp.
+   Mặt này để phẳng, không dùng không gian 3D chung: nắp tự mang phối cảnh riêng nên thứ tự lớp luôn đúng,
+   không có cảnh nắp xuyên qua thư */
+.env-rear {
+  transform: rotateY(180deg);
+}
+
+.env-in {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #8b2a59, var(--env-in) 50%);
+  box-shadow: 0 26px 46px var(--shade);
+}
+
+.env-in::after {                                    /* ánh sáng hắt ra từ trong khi nắp mở */
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to top right, transparent 49.6%, rgba(233, 187, 104, .5) 50%, transparent 50.4%) 0 100%/50% 46% no-repeat,
-    linear-gradient(to top left, transparent 49.6%, rgba(233, 187, 104, .5) 50%, transparent 50.4%) 100% 100%/50% 46% no-repeat;
+  background: radial-gradient(62% 72% at 50% 28%, rgba(255, 236, 214, .8), transparent 70%);
+  opacity: 0;
+  transition: opacity .8s ease .4s;
 }
 
+.env.open .env-in::after {
+  opacity: 1;
+}
+
+.env-note {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 9%;
+  z-index: 2;
+  aspect-ratio: var(--note-ar, 2.2);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--paper), #fbe9e4);
+  box-shadow: 0 2px 10px rgba(80, 20, 60, .28);
+  transition: transform 1.05s cubic-bezier(.3, .9, .25, 1);
+}
+
+.env.rise .env-note {
+  transform: translateY(-66%);
+}
+
+/* Túi thư: thân phong bì khoét hình chữ V, hai đường nếp chạy từ hai góc dưới lên giữa */
+.env-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 9px;
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(to top left, transparent calc(50% - .7px), rgba(150, 50, 100, .3) 50%, transparent calc(50% + .7px)) left bottom / 50% 46% no-repeat,
+    linear-gradient(to top right, transparent calc(50% - .7px), rgba(150, 50, 100, .3) 50%, transparent calc(50% + .7px)) right bottom / 50% 46% no-repeat,
+    linear-gradient(170deg, var(--env2), var(--env) 80%);
+}
+
+/* Nắp: tam giác gắn bản lề ở mép trên. Mở ra thì bật về phía người xem rồi ngả lên trên,
+   đúng lúc dựng đứng (không còn thấy mặt nào) thì đổi sang mặt lót và lùi ra sau lá thư */
 .env-flap {
+  position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 60%;
-  z-index: 4;
+  z-index: 5;
+  height: 58%;
   transform-origin: 50% 0;
-  background: linear-gradient(180deg, var(--env2), var(--env));
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transition: transform .8s cubic-bezier(.5, 0, .2, 1), z-index 0s .4s, filter .8s;
+  filter: drop-shadow(0 3px 4px rgba(90, 20, 60, .28));
+}
+
+.env-flap i {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 54% 95%, 50% 100%, 46% 95%);
+}
+
+.f-out {
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, var(--env2), color-mix(in srgb, var(--env) 86%, #b0487c));
+}
+
+.f-in {
+  background: linear-gradient(180deg, #8b2a59, var(--env-in));
+  opacity: 0;
 }
 
 .env.open .env-flap {
-  transform: rotateX(180deg);
-  z-index: 1;
-  filter: brightness(.7);
+  animation: flapOpen 1.05s both;
 }
 
-/* Dấu sáp: đập nhịp chờ bấm, vỡ đôi */
+.env.open .f-out {
+  animation: flapFaceOut 1.05s step-end both;
+}
+
+.env.open .f-in {
+  animation: flapFaceIn 1.05s step-end both;
+}
+
+@keyframes flapOpen {
+  0% {
+    transform: perspective(1100px) rotateX(0);
+    z-index: 5;
+    animation-timing-function: cubic-bezier(.5, 0, .9, .6);
+  }
+  50% {
+    transform: perspective(1100px) rotateX(90deg);
+    z-index: 5;
+    animation-timing-function: cubic-bezier(.1, .4, .3, 1);
+  }
+  50.01% {
+    z-index: 1;
+  }
+  100% {
+    transform: perspective(1100px) rotateX(180deg);
+    z-index: 1;
+  }
+}
+
+@keyframes flapFaceOut {
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flapFaceIn {
+  50%, 100% {
+    opacity: 1;
+  }
+}
+
+/* Dấu sáp: đập nhịp chờ bấm, rồi vỡ đôi và rơi xuống */
 .seal {
   position: absolute;
   left: 50%;
-  top: 57%;
+  top: 55%;
   z-index: 6;
-  width: 62px;
-  height: 62px;
-  margin: -31px 0 0 -31px;
+  width: 23%;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: none;
   border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
 }
 
 .seal i {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #4a2a05;
-  background: radial-gradient(circle at 34% 28%, #ffe2a0, #e8b964 46%, #9a661a);
-  box-shadow: inset 0 0 0 4px rgba(120, 74, 10, .35), 0 4px 10px rgba(0, 0, 0, .4);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0749c, var(--seal) 55%, #9c2350);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .14), inset 0 -4px 8px rgba(90, 10, 50, .35);
+  color: #ffd9e6;
 }
 
 .seal i:first-child {
-  clip-path: polygon(0 0, 54% 0, 44% 34%, 56% 62%, 46% 100%, 0 100%);
+  clip-path: polygon(0 0, 54% 0, 44% 28%, 56% 52%, 44% 76%, 52% 100%, 0 100%);
 }
 
 .seal i:last-child {
-  clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 34%);
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 52% 100%, 44% 76%, 56% 52%, 44% 28%);
 }
 
 .seal svg {
-  width: 30px;
-  height: 30px;
+  width: 46%;
+  height: 46%;
+  stroke-width: 2;
 }
 
-.env.bob .seal {
-  animation: pulse 1.6s ease-in-out infinite;
+.seal::before {                                     /* bóng đổ của dấu sáp lên nắp */
+  content: "";
+  position: absolute;
+  inset: 4% 2% -4%;
+  border-radius: 50%;
+  background: rgba(90, 10, 50, .4);
+  filter: blur(4px);
+  transition: opacity .3s;
+}
+
+.seal.beat {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.seal.beat::after {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  border: 1.5px solid var(--cream);
+  border-radius: 50%;
+  animation: ring 1.5s ease-out infinite;
 }
 
 @keyframes pulse {
   50% {
-    transform: scale(1.12);
-    filter: drop-shadow(0 0 14px #e8b964);
+    transform: translate(-50%, -50%) scale(1.08);
   }
 }
 
@@ -192,47 +376,43 @@
   pointer-events: none;
 }
 
+.seal.crack::before {
+  opacity: 0;
+}
+
 .seal.crack i:first-child {
-  animation: crackL .75s cubic-bezier(.3, .6, .4, 1) forwards;
+  animation: crackL .7s cubic-bezier(.4, 0, .8, .5) both;
 }
 
 .seal.crack i:last-child {
-  animation: crackR .75s cubic-bezier(.3, .6, .4, 1) forwards;
+  animation: crackR .7s cubic-bezier(.4, 0, .8, .5) both;
 }
 
 @keyframes crackL {
-  35% {
-    transform: translate(-7px, -3px) rotate(-10deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-46px, 90px) rotate(-70deg);
+  to {
+    transform: translate(-75%, 130%) rotate(-55deg);
     opacity: 0;
   }
 }
 
 @keyframes crackR {
-  35% {
-    transform: translate(7px, -3px) rotate(10deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(46px, 90px) rotate(70deg);
+  to {
+    transform: translate(75%, 130%) rotate(55deg);
     opacity: 0;
   }
 }
 
 /* Lời nhắc dưới phong bì */
 .hint {
-  grid-area: 1/1;
+  grid-area: 1 / 1;
   margin: 0;
-  transform: translateY(calc(min(74vw, 340px)/3 + 2.6rem));
+  transform: translateY(calc(min(78vw, 46vh, 420px) / 3 + 2.8rem));
   white-space: nowrap;
   font-size: .7rem;
   font-weight: 400;
   letter-spacing: .26em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   opacity: 0;
   transition: opacity .6s;
 }
@@ -241,75 +421,276 @@
   opacity: 1;
 }
 
-/* Trang thư */
-.sheet {
-  grid-area: 1/1;
+/* Tờ thư gấp ba: nếp trên và nếp dưới lật ra phía người xem */
+.fold {
+  grid-area: 1 / 1;
   position: relative;
+  z-index: 3;
+  visibility: hidden;
+  perspective: 1500px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.fold.on {
+  visibility: visible;
+}
+
+.fold i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 33.5%;
+  background: var(--paper);
+}
+
+.fold i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(110, 40, 90, .34), rgba(110, 40, 90, .12));
+  opacity: 1;
+  transition: opacity .85s ease;
+}
+
+.fold-mid {
+  top: 33.3%;
+  box-shadow: 0 30px 70px var(--shade);
+}
+
+.fold-mid::after {
+  display: none;
+}
+
+.fold-top {
+  top: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(-179.5deg);
+  transition: transform .85s cubic-bezier(.3, .05, .2, 1);
+}
+
+.fold-bot {
+  top: 66.5%;
+  transform-origin: 50% 0;
+  transform: rotateX(179.5deg);
+  transition: transform .85s cubic-bezier(.3, .05, .2, 1);
+}
+
+.fold.open-top .fold-top, .fold.open-bot .fold-bot {
+  transform: none;
+}
+
+.fold.open-top .fold-top::after, .fold.open-bot .fold-bot::after {
+  opacity: 0;
+}
+
+/* Trang thư. Hai vạch mờ ngang là nếp gấp còn lại trên giấy */
+.sheet {
+  --hs: clamp(1.08rem, min(4.5vw, 2.5vh), 1.22rem);   /* cỡ chữ viết tay */
+  --hl: 1.95;                                          /* giãn dòng: đủ chỗ cho nét cao, nét móc và dấu tiếng Việt */
+  --pt: clamp(1.7rem, min(7vw, 5.5vh), 3.2rem);        /* lề trên, lề hai bên, lề dưới của trang thư */
+  --px: clamp(1.4rem, 6vw, 3.2rem);
+  --pb: clamp(1.5rem, 4.5vh, 2.4rem);
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 4;
   width: 100%;
   max-height: 100%;
   overflow-y: auto;
-  padding: clamp(1.7rem, min(7vw, 6vh), 3.6rem) clamp(1.5rem, 6vw, 3.4rem);
-  background: radial-gradient(120% 60% at 50% 0, #fffaf0, transparent 70%), var(--paper);
-  color: var(--paper-ink);
+  padding: var(--pt) var(--px) var(--pb);
   border-radius: 3px;
-  outline: 1px solid rgba(156, 102, 16, .4);
-  outline-offset: -11px;
-  box-shadow: 0 40px 90px rgba(0, 0, 0, .5);
+  background:
+    linear-gradient(rgba(120, 60, 110, .1), rgba(120, 60, 110, .1)) 0 33.3%/100% 1px no-repeat,
+    linear-gradient(rgba(120, 60, 110, .1), rgba(120, 60, 110, .1)) 0 66.6%/100% 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cf3a6c' stroke-opacity='.05' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5c.7 6 3.5 8.8 9.5 9.5-6 .7-8.8 3.5-9.5 9.5-.7-6-3.5-8.8-9.5-9.5 6-.7 8.8-3.5 9.5-9.5z'/%3E%3C/svg%3E") right -7% bottom -5%/34% auto no-repeat,
+    var(--paper);
+  color: var(--paper-ink);
+  font: 400 var(--hs)/var(--hl) var(--hand);
+  font-size-adjust: .42;                               /* chữ thường cao bằng 0,42 cỡ chữ, dù tải được phông nào */
+  outline: 1px solid transparent;
+  outline-offset: -10px;
+  box-shadow: 0 40px 90px var(--shade);
   opacity: 0;
   visibility: hidden;
-  will-change: transform;
   scrollbar-width: thin;
-  scrollbar-color: rgba(156, 102, 16, .45) transparent;
+  scrollbar-color: rgba(214, 69, 125, .4) transparent;
   overscroll-behavior: contain;
+  transition: outline-color 1s ease .2s;
 }
 
 .sheet.on {
   opacity: 1;
   visibility: visible;
+  outline-color: rgba(214, 69, 125, .32);
+}
+
+/* Thư dài hơn khung nhìn: chữ cuộn tới đường viền trên hay dưới thì tan dần vào giấy, không bị cắt ngang.
+   Hai dải này dính theo mép trang (sticky tính từ mép trong của lề nên phải lùi lại đúng bằng lề),
+   che phần chữ đã cuộn qua rồi tự vẽ lại đoạn đường viền mà chúng che mất */
+.sheet::before,
+.sheet::after {
+  content: "";
+  display: block;
+  position: sticky;
+  z-index: 2;
+  margin-inline: -6px;
+  pointer-events: none;
+  transition: box-shadow 1s ease .2s;
+}
+
+.sheet::before {
+  top: calc(-1 * var(--pt));
+  height: var(--pt);
+  margin-top: calc(-1 * var(--pt));
+  border-top: 9px solid var(--paper);
+  background: linear-gradient(var(--paper) 3px, rgba(255, 248, 242, 0)) padding-box;
+  box-shadow: inset 0 1px 0 transparent;
+}
+
+.sheet::after {
+  bottom: calc(-1 * var(--pb));
+  height: var(--pb);
+  margin-bottom: calc(-1 * var(--pb));
+  border-bottom: 9px solid var(--paper);
+  background: linear-gradient(rgba(255, 248, 242, 0), var(--paper) calc(100% - 3px)) padding-box;
+  box-shadow: inset 0 -1px 0 transparent;
+}
+
+.sheet.on::before {
+  box-shadow: inset 0 1px 0 rgba(214, 69, 125, .32);
+}
+
+.sheet.on::after {
+  box-shadow: inset 0 -1px 0 rgba(214, 69, 125, .32);
+}
+
+/* Không tải được Playwrite VN thì chữ rơi về Dancing Script, nét mảnh hơn nên tô đậm thêm.
+   Trình duyệt cũ chưa có font-size-adjust thì tự phóng chữ lên cho dễ đọc */
+.sheet.alt {
+  font-weight: 500;
+}
+
+@supports not (font-size-adjust: .42) {
+  .sheet.alt {
+    --hs: clamp(1.3rem, min(5.2vw, 3vh), 1.56rem);
+    --hl: 1.5;
+  }
 }
 
 .sheet-mark {
-  width: 30px;
-  height: 30px;
-  margin: 0 auto 1.2rem;
-  color: #9c6610;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: 0 auto .8rem;
+  color: var(--seal);
+  opacity: 0;
+  transition: opacity .9s ease .3s;
+}
+
+.sheet.on .sheet-mark {
+  opacity: 1;
+}
+
+.sheet p {
+  margin: 0 0 .85em;
 }
 
 .greet {
-  margin: 0 0 1rem;
-  font: 700 clamp(1.9rem, 6vw, 2.5rem)/1.2 var(--script);
-  color: #9c6610;
-}
-
-.sheet p.par {
-  margin: 0 0 1em;
-  font: 400 clamp(1.1rem, min(3.6vw, 2.5vh), 1.34rem)/1.6 var(--display);
+  font-size: 1.26em;
 }
 
 .signed {
-  margin: 1.6rem 0 0;
+  margin: 1.2em 0 0;
   text-align: right;
-  font: 500 clamp(1.5rem, 5vw, 1.9rem)/1.2 var(--script);
+}
+
+.sig-mark {
+  display: inline-block;
+  width: 1.9em;
+  height: 1.7em;
+  margin-left: .35em;
+  vertical-align: -.4em;
+  overflow: visible;
+}
+
+.sig-mark path {
+  fill: none;
+  stroke: var(--seal);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
 
 .sample {
   display: block;
-  margin: 1.6rem 0 0;
+  margin: 1.4rem 0 0;
   font: 400 .62rem var(--body);
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: rgba(42, 31, 87, .5);
+  color: rgba(74, 42, 124, .5);
+  transition: opacity .6s ease;
 }
 
-.sheet.pre .w, .sheet.pre .sheet-mark, .sheet.pre .sample {
+/* Từng từ một: ẩn sẵn, hiện ra dưới ngòi bút, rồi "khô mực" */
+.wd {
+  display: inline-block;
+  padding: .7em .16em;
+  margin: -.7em -.16em;
+}
+
+.sheet.writing .wd, .sheet.writing .sample {
   opacity: 0;
 }
 
-.sheet.write .w {
-  animation: ink .75s cubic-bezier(.2, .7, .2, 1) both;
-  animation-delay: calc(var(--i)*42ms + 250ms);
+.sheet.writing .wd.now, .sheet.writing .wd.ink {
+  opacity: 1;
 }
 
-.sheet.write .sheet-mark {
-  animation: ink 1s both;
+.sheet.writing .sig-mark path {
+  stroke-dashoffset: 1;
+}
+
+.sheet.written .wd {
+  transition: opacity .5s ease;
+}
+
+.wd.ink {
+  animation: dry 1.5s ease-out;
+}
+
+@keyframes dry {
+  from {
+    color: #8b46e0;
+    text-shadow: 0 0 9px rgba(170, 110, 255, .6);
+  }
+}
+
+/* Cây bút: đầu ngòi nằm đúng tại gốc tọa độ của .pen, js/letter.js dời nó theo từng chữ */
+.pen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: 0;
+  height: 0;
+  font-size: clamp(92px, 17vmin, 150px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s ease;
+  will-change: transform;
+}
+
+.pen.on {
+  opacity: 1;
+}
+
+.pen svg {
+  position: absolute;
+  left: -.05em;
+  top: -.95em;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  filter: drop-shadow(.05em .08em .04em rgba(40, 8, 40, .3));
 }

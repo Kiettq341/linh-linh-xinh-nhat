@@ -1,424 +1,226 @@
-/* =====================================================================
-   gallery.css · Album ảnh và video
-   Dải ảnh cuộn ngang, khung ảnh, điều khiển video, chú thích, chế độ phóng to.
-   ===================================================================== */
-
-/* Kích thước khung ảnh: bình thường và phóng to */
 .gal {
-  --top: 3.6rem;
-  --foot: 7.4rem;
-  --mat: clamp(5px, 1.1vw, 10px);
-  --mw: min(80vw, 1040px);
-  --mh: max(170px, min(100vh - var(--top) - var(--foot) - 1.5rem, 720px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
-.gal.full {
-  --top: .75rem;
-  --foot: .75rem;
-  --mw: 96vw;
-  --mh: calc(100vh - 1.5rem);
-}
-
-@supports (height: 1dvh) {
-  .gal {
-    --mh: max(170px, min(100dvh - var(--top) - var(--foot) - 1.5rem, 720px));
-  }
-  .gal.full {
-    --mh: calc(100dvh - 1.5rem);
-  }
-}
-
-/* Quầng sáng phía sau, lấy theo màu ảnh đang xem */
-.amb {
-  position: absolute;
-  left: 50%;
-  top: 45%;
-  width: min(96vw, 760px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: .32;
-  background-color: transparent;
-  transition: background-color 1.1s ease;
-  pointer-events: none;
-}
-
-/* Thanh trên: số thứ tự, phóng to, đóng */
 .gal-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 5;
+  position: relative;
+  z-index: 8;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(.5rem, 1.6vw, 1rem) clamp(.7rem, 2.4vw, 1.4rem) 0 clamp(1.1rem, 3vw, 1.8rem);
-  pointer-events: none;
-}
-
-.gal-top > * {
-  pointer-events: auto;
+  padding: clamp(.5rem, 1.6vw, 1rem) clamp(.7rem, 2.4vw, 1.4rem) .4rem;
 }
 
 .num {
-  font: 500 1.15rem/1 var(--display);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: .1em;
+  padding-left: .5rem;
+  font-size: .72rem;
+  font-weight: 400;
+  letter-spacing: .26em;
   color: var(--muted);
-  transition: opacity .4s;
 }
 
-.num b {
-  font-weight: 500;
-  color: var(--gold);
-}
-
-.gal-btns {
-  display: flex;
-  gap: .2rem;
-}
-
-.gal .i-shrink, .gal.full .i-expand {
-  display: none;
-}
-
-.gal.full .i-shrink {
-  display: block;
-}
-
-/* Dải ảnh cuộn ngang */
-.track {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: clamp(.8rem, 4vw, 3rem);
-  margin: 0;
-  padding: var(--top) 0 var(--foot);
-  list-style: none;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+/* Tường ảnh: hai cột trên điện thoại, nhiều cột hơn trên màn hình rộng */
+.wall {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: .3rem clamp(.7rem, 3vw, 2.2rem) 2.6rem;
+  overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-x;
-  cursor: grab;
-  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 40%, transparent) transparent;
+  column-count: 2;
+  column-gap: clamp(.55rem, 1.4vw, .9rem);
 }
 
-.track::-webkit-scrollbar {
-  display: none;
-}
-
-.track::before, .track::after {
-  content: "";
-  flex: 0 0 50%;
-}
-
-.track.dragging {
-  scroll-snap-type: none;
-  cursor: grabbing;
-  user-select: none;
-}
-
-.shot {
-  flex: 0 0 auto;
-  min-width: 0;
-  width: min(var(--mw), calc(var(--mh)*var(--ar, .8)));
-  aspect-ratio: var(--ar, .8);
-  position: relative;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-}
-
-.gal.show .shot {
-  animation: shotIn .95s cubic-bezier(.2, .9, .25, 1.1) backwards;
-  animation-delay: calc(var(--o, 0)*90ms + 120ms);
-}
-
-@keyframes shotIn {
-  from {
-    opacity: 0;
-    transform: translateY(14vh) scale(.55) rotate(var(--r, 5deg));
+@media (min-width: 700px) {
+  .wall {
+    column-count: 3;
   }
 }
 
-/* Khung ảnh */
-.frame {
+@media (min-width: 1100px) {
+  .wall {
+    column-count: 4;
+  }
+}
+
+.cell {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 clamp(.55rem, 1.4vw, .9rem);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--glass);
+  box-shadow: 0 10px 26px var(--shade);
+  break-inside: avoid;
+  cursor: zoom-in;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .45s ease, box-shadow .35s;
+}
+
+.cell img, .cell video {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.cell:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px var(--shade), 0 0 0 1px var(--accent);
+}
+
+.badge {                               /* dấu phát trên ô video */
   position: absolute;
   inset: 0;
-  padding: var(--mat);
-  background: var(--paper);
-  border-radius: 3px;
+  margin: auto;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(20, 6, 26, .55);
+  color: #fff;
+}
+
+.badge svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.cell.broken {                         /* tệp không mở được: ô báo tên tệp để dễ sửa */
+  min-height: 7rem;
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.cell.broken img, .cell.broken video, .cell.broken .badge {
+  display: none;
+}
+
+.cell.broken::after {
+  content: "Không mở được " attr(data-name);
+  padding: 1rem;
+  font-size: .7rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* Mở album: các ô hiện lên nối nhau. Ô đầu tiên đứng yên vì nó là đích biến hình của ô Xem ảnh */
+.gal.show .cell {
+  animation: cellIn .7s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(.12s + var(--i, 0) * 50ms);
+}
+
+.gal.show .cell:first-child {
+  animation: none;
+}
+
+@keyframes cellIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(.96);
+  }
+}
+
+/* Đang phóng to một ảnh: tường ảnh lùi mờ ra sau */
+.gal.zoomed .cell {
+  opacity: .1;
+  pointer-events: none;
+  animation: none;
+}
+
+.gal.zoomed .wall {
   overflow: hidden;
-  box-shadow: 0 26px 60px rgba(0, 0, 0, .5);
-  cursor: pointer;
 }
 
-.shot:not(.far) .frame {
-  will-change: transform, opacity;
+/* Ảnh phóng to */
+.lb {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
 }
 
-.shot.far .frame {
-  visibility: hidden;
+.lb-bg {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--sky) 40%, transparent);
+  cursor: zoom-out;
 }
 
-.frame > img, .frame > video {
+.lb-fig {
+  position: relative;
+  margin: 1.6rem 0 0;
+  display: grid;
+  justify-items: center;
+  gap: .9rem;
+  pointer-events: none;
+}
+
+.lb-media {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0d0612;
+  box-shadow: 0 30px 80px var(--shade), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.lb-media img, .lb-media video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 1px;
-  background: #17123c;
-  opacity: 0;
-  transition: opacity .7s ease, filter .6s ease;
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
-.shot.ready .frame > img, .shot.ready .frame > video {
-  opacity: 1;
-}
-
-.shot:not(.on) .frame > img, .shot:not(.on) .frame > video {
-  filter: saturate(.5) brightness(.72);
-}
-
-.shot:not(.ready) .frame::after {
-  content: "";
-  position: absolute;
-  inset: var(--mat);
-  background: linear-gradient(100deg, #17123c 30%, #2a2161 50%, #17123c 70%) 0 0/300% 100%;
-  animation: load 1.4s linear infinite;
-}
-
-@keyframes load {
-  to {
-    background-position: -150% 0;
-  }
-}
-
-.miss {
-  position: absolute;
-  inset: var(--mat);
-  display: grid;
-  place-content: center;
-  gap: .4rem;
-  padding: 1rem;
-  text-align: center;
-  font-size: .8rem;
-  color: #f6efde;
-  background: #17123c;
-}
-
-.miss code {
-  font-size: .72rem;
-  color: #e9bb68;
-  word-break: break-all;
-}
-
-/* Điều khiển video */
-.vui {
-  position: absolute;
-  inset: var(--mat);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: .55rem .55rem .8rem;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .4s;
-}
-
-.shot.on .vui {
-  opacity: 1;
-}
-
-.vbtn {
-  pointer-events: auto;
-  width: 2.6rem;
-  height: 2.6rem;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(10, 8, 30, .55);
-  color: #fff;
-  transition: transform .25s, background-color .25s;
-}
-
-.shot:not(.on) .vbtn {
-  pointer-events: none;
-}
-
-.vbtn:hover {
-  background: rgba(10, 8, 30, .8);
-  transform: scale(1.08);
-}
-
-.vbtn svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.vplay .p2,
-.playing .vplay .p1,
-.vsound .s2,
-.sound .vsound .s1 {
-  display: none;
-}
-
-.playing .vplay .p2, .sound .vsound .s2 {
-  display: block;
-}
-
-.vbig {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4.4rem;
-  height: 4.4rem;
-  margin: -2.2rem 0 0 -2.2rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(10, 8, 30, .5);
-  color: #fff;
-  opacity: 0;
-  transform: scale(.7);
-  transition: opacity .3s, transform .3s;
-}
-
-.vbig svg {
-  width: 2rem;
-  height: 2rem;
-}
-
-.shot.on.ready:not(.playing) .vbig {
-  opacity: 1;
-  transform: none;
-}
-
-.vbar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, .22);
-}
-
-.vbar b {
-  display: block;
-  height: 100%;
-  background: #e9bb68;
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-}
-
-/* Chú thích và thanh chuyển ảnh */
-.gal-foot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .5rem;
-  padding: 0 clamp(.7rem, 2.4vw, 1.4rem) clamp(.7rem, 2.2vh, 1.4rem);
-  transition: opacity .4s;
-  pointer-events: none;
-}
-
-.gal-foot > * {
-  pointer-events: auto;
 }
 
 .cap {
-  min-height: 1.3em;
-  max-width: min(92vw, 44rem);
   margin: 0;
+  min-height: 1.4em;
+  padding: 0 1rem;
+  font: italic 500 clamp(1.05rem, 3.6vw, 1.35rem)/1.3 var(--display);
   text-align: center;
-  font: 500 clamp(1.3rem, 4.6vw, 1.7rem)/1.3 var(--script);
-  text-wrap: balance;
+  color: var(--ink);
 }
 
-.cap.swap {
-  animation: capIn .6s cubic-bezier(.2, .8, .2, 1);
-}
-
-@keyframes capIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-    filter: blur(4px);
-  }
-}
-
-.gal-nav {
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-  width: min(100%, 26rem);
-}
-
-.bar {
-  flex: 1;
-  height: 3px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 2px;
-  background: linear-gradient(var(--line), var(--line)) 0 50%/100% 1px no-repeat;
-}
-
-.bar i {
+.lb-prev, .lb-next {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  border-radius: 2px;
-  background: var(--gold);
-  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  top: 50%;
+  z-index: 2;
+  margin-top: -1.4rem;
+  background: color-mix(in srgb, var(--sky) 55%, transparent);
+  color: var(--ink);
 }
 
-.gal.full .num, .gal.full .gal-foot {
-  opacity: 0;
-  pointer-events: none;
+.lb-prev {
+  left: clamp(.4rem, 2vw, 1.4rem);
 }
 
-.gal.full .gal-foot > * {
-  pointer-events: none;
+.lb-next {
+  right: clamp(.4rem, 2vw, 1.4rem);
 }
 
-/* Màn hình thấp */
-@media (max-height: 520px) {
-  .gal {
-    --top: 3rem;
-    --foot: 3.4rem;
+@media (max-width: 640px) {            /* điện thoại: hai nút đổi ảnh nằm ở mép dưới, không che ảnh */
+  .lb-prev, .lb-next {
+    top: auto;
+    bottom: clamp(.7rem, 2.6vh, 1.4rem);
+    margin-top: 0;
   }
-  .gal-foot {
-    flex-direction: row;
-    justify-content: center;
-    gap: .6rem;
-    padding-bottom: .3rem;
+
+  .lb-prev {
+    left: 18%;
   }
-  .gal-nav {
-    display: contents;
-  }
-  .bar {
-    display: none;
-  }
-  #prev {
-    order: -1;
-  }
-  .cap {
-    font-size: 1.15rem;
-    min-width: 8rem;
+
+  .lb-next {
+    right: 18%;
   }
 }
