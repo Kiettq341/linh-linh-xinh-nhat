@@ -1,11 +1,3 @@
-/* =====================================================================
-   music.js · Nhạc nền
-   Chọn nhạc trong js/config.js, mục music:
-     · Ghi tên tệp nhạc của bạn vào src thì trang phát tệp đó (một bài tự lặp lại, nhiều bài phát lần lượt).
-     · Để src trống thì trang phát bản nhạc hộp mừng sinh nhật dựng sẵn bằng Web Audio, không cần tệp nào.
-   Tệp nhạc sai tên hoặc không mở được thì trang tự quay về nhạc hộp, không bị im lặng.
-   Dùng từ ngoài: music.unlock(), music.start(), music.stop(), music.duck(true/false).
-   ===================================================================== */
 'use strict';
 
 const music = (() => {
@@ -21,7 +13,7 @@ const music = (() => {
 
   if (list.length) {
     el = new Audio();
-    el.preload = 'auto';
+    el.preload = 'metadata';                                 /* lúc đầu chỉ lấy thông tin tệp; chạm vào vòng sao mới tải nhạc, để lúc mở trang máy không phải gánh thêm */
     el.loop = list.length === 1;
     try { el.volume = .5; canFade = Math.abs(el.volume - .5) < .01; el.volume = 0; } catch (e) { canFade = false; }   /* iPhone không cho trang web chỉnh âm lượng */
     el.addEventListener('loadedmetadata', () => {            /* start: lần phát đầu tiên bỏ qua đoạn dạo đầu */
@@ -46,13 +38,13 @@ const music = (() => {
   }
   function playFile() {
     if (!el) return;
-    el.muted = false;
+    el.preload = 'auto'; el.muted = false;
     const p = el.play();
     if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') blocked = true; });   /* trình duyệt chặn: thử lại ở lần chạm kế tiếp */
   }
   function bless() {                                         /* Safari chỉ cho một thẻ nhạc tự phát về sau nếu nó từng được bật ngay trong một thao tác của người xem */
     if (blessed) return; blessed = true;
-    el.muted = true;
+    el.preload = 'auto'; el.muted = true;
     const p = el.play();
     if (p && p.then) p.then(() => { if (el) { if (!on) el.pause(); el.muted = false; } }, () => { blessed = false; if (el) el.muted = false; });
   }

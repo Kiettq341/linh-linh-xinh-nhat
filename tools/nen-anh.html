@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nén ảnh cho album</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1a0c21; color: #fff4ec; font: 16px/1.6 system-ui, sans-serif; }
+  main { width: min(92vw, 34rem); padding: 2rem; border: 1px solid rgba(255, 158, 196, .34); border-radius: 18px; background: rgba(88, 38, 100, .34); }
+  h1 { margin: 0 0 .4rem; font-size: 1.4rem; }
+  p { margin: .4rem 0; color: #d0acc1; }
+  label { display: block; margin: 1.2rem 0; padding: 1.6rem 1rem; border: 2px dashed #ff9ec4; border-radius: 14px; text-align: center; cursor: pointer; }
+  label.over { background: rgba(255, 158, 196, .14); }
+  input { display: none; }
+  #log { margin: 0; padding: 0; list-style: none; font-size: .9rem; color: #ffdcc0; }
+  code { color: #ff9ec4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nén ảnh cho album</h1>
+  <p>Chọn ảnh và video muốn đưa vào trang. Công cụ này chạy ngay trên máy bạn, không gửi tệp đi đâu.</p>
+  <label id="drop">Bấm để chọn, hoặc kéo ảnh và video vào đây<input id="pick" type="file" accept="image/*,video/*" multiple></label>
+  <ul id="log"></ul>
+  <p>Kết quả là tệp <code>media-da-nen.zip</code>. Giải nén rồi chép thư mục <code>media</code> bên trong đè vào thư mục <code>media</code> của trang: ảnh nét (cạnh dài 1600 điểm ảnh) nằm trong <code>media/</code>, ảnh nhỏ cho tường ảnh nằm trong <code>media/thumbs/</code>. Video được giữ nguyên, chỉ thêm ảnh bìa.</p>
+</main>
+<script>
+'use strict';
+const log = document.getElementById('log'), drop = document.getElementById('drop');
+const say = text => { const li = document.createElement('li'); li.textContent = text; log.append(li); return li; };
+
+/* Thu nhỏ một ảnh hoặc một khung hình video sao cho vừa trong khung w × h, trả về tệp JPEG */
+function shrink(source, sw, sh, w, h, quality) {
+  const k = Math.min(1, w / sw, h / sh), c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  return new Promise(done => c.toBlob(done, 'image/jpeg', quality));
+}
+function firstFrame(file) {                     /* khung hình đầu của video, làm ảnh bìa */
+  return new Promise((done, fail) => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onloadeddata = () => { v.currentTime = Math.min(.1, v.duration || .1); };
+    v.onseeked = () => done(v); v.onerror = () => fail(new Error('không đọc được video'));
+    v.src = URL.createObjectURL(file);
+  });
+}
+
+/* Đóng gói thành tệp ZIP (kiểu lưu thẳng, không nén thêm vì JPEG đã nén sẵn) */
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc32 = bytes => { let c = 0xFFFFFFFF; for (const b of bytes) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {                           /* files: [{ name, bytes }] */
+  const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
+  const head = (sig, f, extra) => { const b = new DataView(new ArrayBuffer(extra.length ? 46 : 30)); let o = 0; const u16 = v => { b.setUint16(o, v, true); o += 2; }, u32 = v => { b.setUint32(o, v, true); o += 4; };
+    u32(sig); if (extra.length) u16(20); u16(20); u16(0x0800); u16(0); u16(0); u16(33); u32(f.crc); u32(f.bytes.length); u32(f.bytes.length); u16(f.nameBytes.length); u16(0);
+    if (extra.length) { u16(0); u16(0); u16(0); u32(0); u32(extra[0]); } return new Uint8Array(b.buffer); };
+  for (const f of files) {
+    f.nameBytes = enc.encode(f.name); f.crc = crc32(f.bytes);
+    const local = head(0x04034b50, f, []); parts.push(local, f.nameBytes, f.bytes);
+    dir.push(head(0x02014b50, f, [at]), f.nameBytes); at += local.length + f.nameBytes.length + f.bytes.length;
+  }
+  const size = dir.reduce((s, p) => s + p.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+
+async function run(list) {
+  const out = []; log.replaceChildren();
+  for (const file of list) {
+    const base = file.name.replace(/\.[^.]+$/, ''), line = say(file.name + ' …');
+    try {
+      if (file.type.startsWith('video/')) {
+        const v = await firstFrame(file);
+        out.push({ name: 'media/thumbs/' + base + '.jpg', bytes: new Uint8Array(await (await shrink(v, v.videoWidth, v.videoHeight, 640, 960, .8)).arrayBuffer()) });
+        out.push({ name: 'media/' + file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+        line.textContent = file.name + ': giữ nguyên video, thêm ảnh bìa' + (file.size > 20e6 ? ' (video nặng ' + Math.round(file.size / 1e6) + ' MB, nên cắt ngắn hoặc giảm độ phân giải)' : '');
+      } else {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const big = await shrink(bmp, bmp.width, bmp.height, 1600, 1600, .84), small = await shrink(bmp, bmp.width, bmp.height, 640, 960, .78);
+        out.push({ name: 'media/' + base + '.jpg', bytes: new Uint8Array(await big.arrayBuffer()) }, { name: 'media/thumbs/' + base + '.jpg', bytes: new Uint8Array(await small.arrayBuffer()) });
+        line.textContent = file.name + ': ' + Math.round(file.size / 1024) + ' KB → ' + Math.round(big.size / 1024) + ' KB, ảnh nhỏ ' + Math.round(small.size / 1024) + ' KB';
+      }
+    } catch (e) { line.textContent = file.name + ': không xử lý được (' + e.message + ')'; }
+  }
+  if (!out.length) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(zip(out)); a.download = 'media-da-nen.zip'; a.click();
+  say('Xong. Tệp media-da-nen.zip đã được tải về. Trong js/config.js, ảnh ghi với đuôi .jpg (ví dụ media/anh-01.jpg).');
+}
+document.getElementById('pick').addEventListener('change', e => run([...e.target.files]));
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); run([...e.dataTransfer.files]); });
+</script>
+</body>
+</html>

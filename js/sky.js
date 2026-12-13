@@ -6,6 +6,37 @@ let starCount = 0, meteors = [], dust = [], dissolve = -1;
 const STARS = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), r: rand(.4, 1.5), a: rand(.35, 1), sp: rand(.6, 2.2), ph: rand(0, 6.28), g: Math.random() < .18 }));
 const nameFont = px => `italic 500 ${px}px "Cormorant Garamond","Times New Roman",serif`;
 
+/* Hai thứ được vẽ sẵn một lần thành ảnh rồi chỉ việc dán lại mỗi khung hình, nhẹ hơn nhiều so với vẽ mới mỗi lần:
+   nhãn tên (kèm quầng sáng) và dải đuôi sao băng */
+const labels = new Map();
+function labelSprite(fs) {
+  const size = Math.max(12, Math.round(fs / 3) * 3), key = size + (pal.add ? 'n' : 'd');
+  let sp = labels.get(key);
+  if (!sp) {
+    const q = canvasDpr(), pad = Math.ceil(size * .42), c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = nameFont(size);
+    const w = Math.ceil(g.measureText(CONFIG.name).width) + pad * 2, h = Math.ceil(size * 1.5) + pad * 2;
+    c.width = Math.round(w * q); c.height = Math.round(h * q); g.scale(q, q);
+    g.font = nameFont(size); g.textBaseline = 'alphabetic';
+    if (pal.add) { g.shadowColor = `rgba(${pal.accent},.9)`; g.shadowBlur = size * .34 * q; }
+    g.fillStyle = `rgb(${pal.n1})`; g.fillText(CONFIG.name, pad, pad + size * 1.1);
+    sp = { c, w, h, pad, base: pad + size * 1.1 }; labels.set(key, sp);
+  }
+  return sp;
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => labels.clear());   /* phông chữ tải xong thì vẽ lại nhãn cho đúng kiểu chữ */
+let tailImg = null, tailKey = '';
+function tailSprite() {
+  const key = pal.add ? 'n' : 'd';
+  if (tailKey !== key) {
+    tailImg = document.createElement('canvas'); tailImg.width = 256; tailImg.height = 2; tailKey = key;
+    const g = tailImg.getContext('2d'), lg = g.createLinearGradient(256, 0, 0, 0);
+    lg.addColorStop(0, `rgba(${pal.head},1)`); lg.addColorStop(.25, `rgba(${pal.accent},.7)`); lg.addColorStop(1, `rgba(${pal.accent},0)`);
+    g.fillStyle = lg; g.fillRect(0, 0, 256, 2);
+  }
+  return tailImg;
+}
+
 /* Trạng thái bầu trời:
    'gate' (vòng chạm giữ) → 'shower' (mưa sao băng) → 'fall' (một ngôi sao băng lao xuống)
    → 'rock' (thiên thạch nằm chờ chạm) → 'open' (bụi sao bay thành tên) → 'live' (trang chính) */
@@ -32,7 +63,7 @@ function spawnMeteor(kind) {
   meteors.push({
     x: tx - dx * back, y: ty - dy * back, vx: dx * sp, vy: dy * sp, ang,
     len: Math.max(rand(110, 280), fs * 5.2), w: rand(1, 2.3), fs, age: 0,
-    label: intro || (kind === 'ambient' && Math.random() < .3),
+    label: intro ? !small || Math.random() < (lite ? .45 : .62) : kind === 'ambient' && Math.random() < .3,   /* điện thoại: không phải sao băng nào cũng mang tên, cho nhẹ máy */
     o: intro ? rand(.55, 1) : rand(.3, .6)
   });
 }
@@ -68,7 +99,7 @@ function buildDust(from) {
   for (;;) {
     pts = [];
     for (let y = 0; y < ch; y += step) for (let x = 0; x < cw; x += step) { const q = (y * cw + x) * 4; if (data[q + 3] > 110) pts.push([x + x0, y + y0, data[q + 2] > data[q]]); }
-    if (pts.length <= 4200) break; step++;
+    if (pts.length <= (lite ? 900 : small ? 1500 : 4200)) break; step++;
   }
   dust = pts.map(([tx, ty, second]) => {
     tx += rand(-step * .3, step * .3); ty += rand(-step * .3, step * .3);
@@ -86,7 +117,7 @@ function updateSky(dt) {
   pt += dt;
   if (phase === 'shower' || phase === 'fall') {
     const rate = phase === 'shower' ? 8 + 22 * Math.min(1, pt / 2) : 12 * Math.max(0, 1 - pt / .9);   /* dày dần, rồi thưa hẳn để nhường chỗ cho ngôi sao chính */
-    acc += rate * (small ? .6 : 1) * dt;
+    acc += rate * (small ? .6 : 1) * (lite ? .7 : 1) * dt;
     while (acc >= 1) { spawnMeteor('intro'); acc--; }
     if (phase === 'shower' && pt > SHOWER_S) startFall();
   } else if (phase !== 'open') {
@@ -127,11 +158,17 @@ function updateSky(dt) {
 
 function drawSky(t) {
   ctx.clearRect(0, 0, W, H);
-  for (let i = 0; i < starCount; i++) {
-    const s = STARS[i], a = s.a * (reduce ? .8 : .55 + .45 * Math.sin(t * s.sp + s.ph)) * (pal.add ? 1 : .55);
-    ctx.fillStyle = `rgba(${s.g ? pal.cream : pal.star},${a})`;
-    ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill();
+  const starA = pal.add ? 1 : .55;                                           /* sao: mỗi màu tô một lượt, chỉ đổi độ trong */
+  for (const gold of [false, true]) {
+    ctx.fillStyle = `rgb(${gold ? pal.cream : pal.star})`;
+    for (let i = 0; i < starCount; i++) {
+      const s = STARS[i]; if (s.g !== gold) continue;
+      ctx.globalAlpha = s.a * (reduce ? .8 : .55 + .45 * Math.sin(t * s.sp + s.ph)) * starA;
+      if (s.r > 1.1) { ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill(); }
+      else ctx.fillRect(s.x * W - s.r, s.y * H - s.r, s.r * 2, s.r * 2);
+    }
   }
+  ctx.globalAlpha = 1;
   if (petalShow > .02) {
     ctx.fillStyle = `rgb(${pal.accent})`;
     for (let i = 0, n = small ? 8 : PETALS.length; i < n; i++) {
@@ -141,20 +178,14 @@ function drawSky(t) {
       ctx.restore();
     }
   }
-  ctx.lineCap = 'round';
+  const tail = tailSprite();
+  ctx.fillStyle = `rgb(${pal.head})`;
   for (const m of meteors) {
     const a = Math.min(1, m.age * 4) * m.o;
-    ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.ang);
-    const g = ctx.createLinearGradient(0, 0, -m.len, 0);
-    g.addColorStop(0, `rgba(${pal.head},${a})`); g.addColorStop(.25, `rgba(${pal.accent},${a * .7})`); g.addColorStop(1, `rgba(${pal.accent},0)`);
-    ctx.strokeStyle = g; ctx.lineWidth = m.w; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-m.len, 0); ctx.stroke();
-    ctx.fillStyle = `rgba(${pal.head},${a})`; ctx.beginPath(); ctx.arc(0, 0, m.w * 1.25, 0, 6.283); ctx.fill();
-    if (m.label) {
-      ctx.font = nameFont(m.fs); ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-      if (pal.add) { ctx.shadowColor = `rgba(${pal.accent},.9)`; ctx.shadowBlur = 10; }
-      ctx.fillStyle = `rgba(${pal.n1},${a * .95})`;
-      ctx.fillText(CONFIG.name, -12, -m.fs * .28);
-    }
+    ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.ang); ctx.globalAlpha = a;
+    ctx.drawImage(tail, -m.len, -m.w / 2, m.len, m.w);
+    ctx.beginPath(); ctx.arc(0, 0, m.w * 1.25, 0, 6.283); ctx.fill();
+    if (m.label) { const sp = labelSprite(m.fs); ctx.globalAlpha = a * .95; ctx.drawImage(sp.c, -12 - sp.w + sp.pad, -m.fs * .28 - sp.base, sp.w, sp.h); }
     ctx.restore();
   }
 
@@ -191,9 +222,8 @@ function drawSky(t) {
     gh.addColorStop(0, `rgba(${pal.head},${a})`); gh.addColorStop(.3, `rgba(${pal.cream},${.6 * a})`); gh.addColorStop(1, `rgba(${pal.accent},0)`);
     ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(0, 0, 28, 0, 6.283); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
-    ctx.font = nameFont(hero.fs); ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-    if (pal.add) { ctx.shadowColor = `rgba(${pal.accent},.9)`; ctx.shadowBlur = 14; }
-    ctx.fillStyle = `rgba(${pal.n1},${a})`; ctx.fillText(CONFIG.name, -36, -hero.fs * .36);
+    const sp = labelSprite(hero.fs); ctx.globalAlpha = a;
+    ctx.drawImage(sp.c, -36 - sp.w + sp.pad, -hero.fs * .36 - sp.base, sp.w, sp.h);
     ctx.restore();
   }
 
@@ -205,15 +235,16 @@ function drawSky(t) {
     ctx.restore();
   }
 
-  if (dust.length) {
-    let c = '';
+  if (dust.length) {                                                           /* bụi sao: các hạt đang bay cùng màu gộp chung một nét vẽ */
+    let c = '', flying = false;
+    const flush = () => { if (flying) { ctx.globalAlpha = .78; ctx.stroke(); flying = false; } };
     for (const p of dust) {
-      if (p.c !== c) { c = p.c; ctx.fillStyle = ctx.strokeStyle = `rgb(${pal[c]})`; }
+      if (p.c !== c) { flush(); c = p.c; ctx.fillStyle = ctx.strokeStyle = `rgb(${pal[c]})`; ctx.lineWidth = 1.25; ctx.beginPath(); }
       if (dissolve >= 0) { ctx.globalAlpha = Math.max(0, 1 - dissolve / 1.3) * (.55 + .45 * Math.sin(t * 9 + p.ph)); ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
       else if (p.t < p.delay) continue;
-      else if (p.t < p.delay + p.dur) { ctx.globalAlpha = .78; ctx.lineWidth = p.r * .8; ctx.beginPath(); ctx.moveTo(p.px - (p.x - p.px) * 2.5, p.py - (p.y - p.py) * 2.5); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+      else if (p.t < p.delay + p.dur) { ctx.moveTo(p.px - (p.x - p.px) * 2.5, p.py - (p.y - p.py) * 2.5); ctx.lineTo(p.x, p.y); flying = true; }
       else { ctx.globalAlpha = .62 + .38 * Math.sin(t * 3.2 + p.ph); ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
     }
-    ctx.globalAlpha = 1;
+    flush(); ctx.globalAlpha = 1;
   }
 }

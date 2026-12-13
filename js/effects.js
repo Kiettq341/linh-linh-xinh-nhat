@@ -21,11 +21,11 @@ function shapeDirs(kind, n) {
   } else for (let i = 0; i < n; i++) { const a = rand(0, 6.283), r = Math.random() < .7 ? rand(.86, 1) : rand(.25, .8); out.push([Math.cos(a) * r, Math.sin(a) * r]); }
   return out;
 }
-/* Một quả pháo: peony (cầu), willow (liễu rủ), star (sao năm cánh), ring (vành nghiêng) */
+/* Một quả pháo*/
 function shell(x, y, kind, col, size = 1) {
   if (reduce) return;
   const s = fxScale() * size, shaped = kind === 'star' || kind === 'ring', willow = kind === 'willow';
-  const n = Math.round((shaped ? 120 : 190) * (small ? .75 : 1) * Math.min(1, .5 + size * .5));
+  const n = Math.round((shaped ? 120 : 190) * (small ? .6 : 1) * (lite ? .7 : 1) * Math.min(1, .5 + size * .5));
   const V = (willow ? 340 : shaped ? 430 : 460) * s;
   flashes.push({ x, y, t: 0, r: 150 * s });
   for (const [dx, dy] of shapeDirs(kind, n)) {
@@ -36,7 +36,7 @@ function shell(x, y, kind, col, size = 1) {
       drag: willow ? 1.1 : shaped ? 2.1 : 1.9, grav: willow ? 190 : shaped ? 60 : 120, tw: willow ? .5 : .25
     });
   }
-  if (shaped) for (let i = 0; i < 26; i++) { const a = rand(0, 6.283), v = rand(20, 130) * s; addSpark(x, y, Math.cos(a) * v, Math.sin(a) * v, { c: 'star', max: rand(.5, 1), r: 1.1 }); }
+  if (shaped) for (let i = 0, extra = small ? 14 : 26; i < extra; i++) { const a = rand(0, 6.283), v = rand(20, 130) * s; addSpark(x, y, Math.cos(a) * v, Math.sin(a) * v, { c: 'star', max: rand(.5, 1), r: 1.1 }); }
 }
 function launch(x0, y0, x1, y1, done) {
   const side = Math.random() < .5 ? -1 : 1;
@@ -44,7 +44,7 @@ function launch(x0, y0, x1, y1, done) {
 }
 const arrowAt = (a, u) => { const v = 1 - u; return [v * v * a.x0 + 2 * v * u * a.cx + u * u * a.x1, v * v * a.y0 + 2 * v * u * a.cy + u * u * a.y1]; };
 
-/* Cập nhật mỗi khung hình: vệt sáng bám theo phong bì, tia lửa, quầng chớp, mũi tên */
+/* Cập nhật khung hình*/
 function updateFx(dt) {
   if (envTrail) { const r = envTrail.getBoundingClientRect(); for (let i = 0; i < 3; i++) addSpark(r.left + r.width / 2 + rand(-12, 12), r.top + r.height / 2 + rand(-12, 12), rand(-40, 40), rand(-40, 40), { max: rand(.4, .9), r: rand(.9, 2), c: Math.random() < .7 ? 'accent' : 'star', grav: 200 }); }
   for (let i = sparks.length - 1; i >= 0; i--) {
@@ -76,17 +76,20 @@ function drawFx(dt) {
     fx.fillStyle = g; fx.beginPath(); fx.arc(f.x, f.y, r, 0, 6.283); fx.fill();
   }
   fx.lineCap = 'round';
+  let col = '';                                  /* tia lửa: chỉ đổi màu nét khi sang màu khác, độ trong đặt riêng từng tia */
   for (const s of sparks) {
     const u = s.life / s.max; let a = u < .7 ? 1 : (1 - u) / .3;
     if (s.tw && u > .5) a *= .45 + .55 * Math.random();
-    fx.strokeStyle = `rgba(${pal[s.c]},${a})`; fx.lineWidth = s.r * (1 - u * .5);
+    if (s.c !== col) { col = s.c; fx.strokeStyle = `rgb(${pal[col]})`; }
+    fx.globalAlpha = a; fx.lineWidth = s.r * (1 - u * .5);
     fx.beginPath(); fx.moveTo(s.px, s.py); fx.lineTo(s.x, s.y); fx.stroke();
   }
+  fx.globalAlpha = 1;
   for (const a of arrows) {
     const e = 1 - Math.pow(1 - clamp(a.t, 0, 1), 2.2), [hx, hy] = arrowAt(a, e), [qx, qy] = arrowAt(a, Math.max(0, e - .03));
     const an = Math.atan2(hy - qy, hx - qx) || -1.57;
     fx.save(); fx.translate(hx, hy); fx.rotate(an);
-    fx.shadowColor = `rgba(${pal.accent},1)`; fx.shadowBlur = 16;
+    if (!small) { fx.shadowColor = `rgba(${pal.accent},1)`; fx.shadowBlur = 16; }   /* bóng mờ nặng máy nên điện thoại bỏ qua */
     fx.strokeStyle = `rgba(${pal.cream},1)`; fx.lineWidth = 2.4;
     fx.beginPath(); fx.moveTo(-44, 0); fx.lineTo(0, 0); fx.moveTo(-44, 0); fx.lineTo(-52, -6); fx.moveTo(-44, 0); fx.lineTo(-52, 6); fx.moveTo(-38, 0); fx.lineTo(-46, -6); fx.moveTo(-38, 0); fx.lineTo(-46, 6); fx.stroke();
     fx.fillStyle = `rgba(${pal.head},1)`; fx.beginPath(); fx.moveTo(11, 0); fx.lineTo(-5, -6); fx.lineTo(-1, 0); fx.lineTo(-5, 6); fx.closePath(); fx.fill();

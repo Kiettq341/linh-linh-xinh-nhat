@@ -1,9 +1,16 @@
+/* =====================================================================
+   gallery.js · Album
+   Tường ảnh: mọi ảnh và video xếp thành các cột, giữ đúng tỉ lệ gốc (ngang, dọc, vuông đều được).
+   Chạm vào một ảnh: nó biến hình từ ô nhỏ ra giữa màn hình. Sang ảnh khác: ảnh đang xem thu về ô của nó,
+   ảnh mới lớn lên từ ô của mình. Phím ← →, vuốt ngang để đổi ảnh; Esc, vuốt xuống hoặc chạm nền để thu nhỏ.
+   Danh sách ảnh lấy từ CONFIG.photos; để trống thì dùng bộ ảnh mẫu vẽ sẵn.
+   ===================================================================== */
 'use strict';
 
-const wall = $('#wall'), lb = $('#lb'), lbMedia = $('#lbMedia'), capEl = $('#cap'), numEl = $('#num');
+const wall = $('#wall'), wallIn = $('#wallIn'), lb = $('#lb'), lbMedia = $('#lbMedia'), capEl = $('#cap'), numEl = $('#num');
 const isVideo = src => /\.(mp4|webm|mov|m4v)([?#]|$)/i.test(src);
 
-/* Bộ ảnh mẫu: tranh SVG đủ các khổ và một đoạn video ngắn */
+/* Bộ ảnh mẫu */
 const sample = (w, h, a, b, body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${body}</svg>`);
 const dots = (n, w, h) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 577) % w}" cy="${(i * 331) % h}" r="${1.5 + i % 3}" fill="#fff" opacity="${.35 + (i % 5) * .13}"/>`).join('');
 const SAMPLES = [
@@ -18,20 +25,27 @@ const shots = (CONFIG.photos && CONFIG.photos.length ? CONFIG.photos : SAMPLES)
 let cur = -1;                                  /* ảnh đang phóng to; -1 là đang ở tường ảnh */
 
 /* Dựng tường ảnh */
-shots.forEach(s => {
-  const cell = mk('button', 'cell'); cell.type = 'button'; cell.style.setProperty('--i', s.i);
-  cell.setAttribute('aria-label', (s.video ? 'Mở video' : 'Phóng to ảnh') + (s.caption ? ': ' + s.caption : ' số ' + (s.i + 1)));
-  const m = mk(s.video ? 'video' : 'img');
-  if (s.video) {
-    m.muted = true; m.playsInline = true; m.preload = 'metadata'; m.tabIndex = -1;
-    if (s.poster) m.poster = s.poster;
-    m.src = s.src + (s.poster ? '' : '#t=0.1');             /* không có ảnh bìa thì lấy khung hình đầu làm ảnh nhỏ */
-    cell.insertAdjacentHTML('beforeend', `<span class="badge">${icon('i-play')}</span>`);
-  } else { m.alt = ''; m.decoding = 'async'; m.src = s.src; }
-  m.addEventListener('error', () => { cell.classList.add('broken'); cell.dataset.name = s.src.split('/').pop(); });
-  cell.prepend(m); cell.addEventListener('click', () => zoom(s.i));
-  s.cell = cell; s.thumb = m; wall.append(cell);
-});
+let wallBuilt = false;
+function buildWall() {
+  if (wallBuilt) return; wallBuilt = true;
+  shots.forEach(s => {
+    const cell = mk('button', 'cell'); cell.type = 'button'; cell.style.setProperty('--i', s.i);
+    cell.setAttribute('aria-label', (s.video ? 'Mở video' : 'Phóng to ảnh') + (s.caption ? ': ' + s.caption : ' số ' + (s.i + 1)));
+    if (s.video) cell.insertAdjacentHTML('beforeend', `<span class="badge">${icon('i-play')}</span>`);
+    const img = mk('img'), tries = (s.video ? [s.poster || thumbOf(s.src)] : [thumbOf(s.src), s.src]).filter(Boolean);
+    const broken = () => { cell.classList.add('broken'); cell.dataset.name = s.src.split('/').pop(); };
+    const next = () => {
+      if (tries.length) { img.src = tries.shift(); return; }
+      if (!s.video) return broken();
+      const v = mk('video'); v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.tabIndex = -1;   /* video không có ảnh bìa: lấy khung hình đầu làm ảnh nhỏ */
+      v.addEventListener('error', broken); v.src = s.src + '#t=0.1'; img.replaceWith(v); s.thumb = v;
+    };
+    img.alt = ''; img.decoding = 'async';
+    img.addEventListener('error', next); img.addEventListener('load', () => { s.small = img.currentSrc || img.src; });
+    cell.prepend(img); cell.addEventListener('click', () => zoom(s.i));
+    s.cell = cell; s.thumb = img; wallIn.append(cell); next();
+  });
+}
 
 const ratio = s => { const t = s.thumb, w = t.naturalWidth || t.videoWidth, h = t.naturalHeight || t.videoHeight; return w && h ? w / h : 1.5; };
 function fitLb(s) {                            /* khung phóng to: lớn nhất có thể mà vẫn giữ đúng tỉ lệ của ảnh */
@@ -47,12 +61,20 @@ function setLb(i) {                            /* đặt ảnh thứ i vào khun
     m = mk('video'); m.controls = true; m.playsInline = true; m.loop = true; if (s.poster) m.poster = s.poster; m.src = s.src;
     for (const type of ['play', 'pause', 'volumechange']) m.addEventListener(type, syncDuck);
     const p = m.play(); if (p && p.catch) p.catch(() => {});
-  } else { m = mk('img'); m.alt = s.caption; m.src = s.src; }
+  } else {
+    m = mk('img'); m.alt = s.caption; m.decoding = 'async';
+    if (s.small && s.small !== s.src) {            /* hiện ngay bằng ảnh nhỏ đã có sẵn; ảnh nét tải và giải mã xong mới thay vào, nên không khựng */
+      m.src = s.small;
+      const big = new Image(), swap = () => { if (m.isConnected && cur === i) m.src = s.src; };
+      big.decoding = 'async'; big.src = s.src;
+      if (big.decode) big.decode().then(swap, () => {}); else big.onload = swap;
+    } else m.src = s.src;
+  }
   lbMedia.replaceChildren(m); capEl.textContent = s.caption; cur = i; paintNum();
 }
 function clearLb() { const v = $('video', lbMedia); if (v) v.pause(); music.duck(false); }
 
-/* Phóng to ảnh thứ i. Đang xem ảnh khác thì hai ảnh đổi chỗ cho nhau: một thu về, một lớn lên */
+/* Phóng to ảnh thứ i */
 function zoom(i) {
   i = (i + shots.length) % shots.length;
   if (i === cur || shots[i].cell.classList.contains('broken')) return;
@@ -84,7 +106,7 @@ lb.addEventListener('pointerup', e => {
   else if (dy > 70 && dy > Math.abs(dx) * 1.3) { swiped = performance.now(); unzoom(); }
 });
 
-/* Bàn phím và đổi cỡ màn hình khi album đang mở (main.js gọi) */
+/* Bàn phím và đổi cỡ màn hình */
 function galKey(e) {
   if (cur < 0) return false;
   if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return true; }
@@ -94,8 +116,9 @@ function galKey(e) {
 }
 function galResize() { if (cur >= 0) fitLb(shots[cur]); }
 
-/* Mở album: ô Xem ảnh biến hình thành tấm ảnh đầu tiên. Đóng album: ảnh đang xem biến hình ngược về ô */
+/* Mở album */
 $('#galBtn').addEventListener('click', e => {
+  buildWall();
   const first = shots.find(s => !s.cell.classList.contains('broken'));
   const go = enter('gal', e.currentTarget, first && first.cell, () => { OV.gal.classList.remove('zoomed'); lb.hidden = true; lbMedia.replaceChildren(); cur = -1; paintNum(); wall.scrollTop = 0; });
   if (go) go.then(() => { if (scene === 'gal') $('[data-close]', OV.gal).focus({ preventScroll: true }); });

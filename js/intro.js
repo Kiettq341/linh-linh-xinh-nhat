@@ -56,6 +56,7 @@ function reveal() {
   root.classList.remove('intro'); page.inert = false;
   if (!reduce) { root.classList.add('entered'); setTimeout(() => root.classList.remove('entered'), 4200); }
   setTimeout(birthdayCheer, 1800);
+  setTimeout(buildWall, 2400);                   /* trang chính đã yên rồi mới chuẩn bị tường ảnh của album */
 }
 
 skipBtn.addEventListener('click', () => { music.unlock(); if (phase === 'gate') music.start(); reveal(); });

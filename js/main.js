@@ -21,20 +21,33 @@ page.addEventListener('pointerdown', e => { if (!e.target.closest('button')) puf
 function resize() {
   W = window.innerWidth; H = window.innerHeight; small = W < 640;
   fitCanvas(sky, ctx); fitCanvas(fxc, fx);
-  starCount = clamp(Math.round(W * H / 5000), 80, STARS.length);
+  starCount = clamp(Math.round(W * H / 5000), 80, STARS.length); labels.clear();
   if (hold.on) gateLayout();
   if (reduce) { drawSky(0); if (hold.on) drawGate(); }
 }
 addEventListener('resize', () => { resize(); if (scene === 'gal') galResize(); });
 
 /* Vòng lặp vẽ: chạy mỗi khung hình */
-let last = 0;
+let last = 0, frame = 0, warm = 0, slowT = 0, slowN = 0;
+/* Máy vẽ không kịp (trung bình dưới khoảng 42 khung hình mỗi giây trong suốt một giây rưỡi) thì nâng mức nhẹ máy:
+   canvas bớt nét, hạt bớt dày. Giây đầu lúc trang còn đang tải thì chưa tính */
+function watchSpeed(raw) {
+  if (lite >= 2 || raw > .25) return;
+  warm += raw; if (warm < 1) return;
+  slowT += raw; slowN++;
+  if (slowT < 1.5) return;
+  const avg = slowT / slowN; slowT = slowN = 0;
+  if (avg > .024) { lite++; resize(); }
+}
 function loop(now) {
-  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  const raw = (now - last) / 1000 || 0, dt = Math.min(.05, raw); last = now; frame++;
+  watchSpeed(raw);
   updateSky(dt); updateFx(dt);
   if (hold.on) updateGate(dt);
   if (wr) writeStep(dt);
-  drawSky(now / 1000); drawFx(dt);
+  const calm = (small || lite) && !meteors.length && !dust.length && !hero.on && ring.t < 0 && crater.glow < .02 && focus < .02;
+  if (!calm || frame & 1) drawSky(now / 1000);            /* trời chỉ có sao lấp lánh và cánh hoa: điện thoại vẽ lại cách một khung hình là đủ mượt */
+  drawFx(dt);
   if (hold.on) drawGate();
   requestAnimationFrame(loop);
 }

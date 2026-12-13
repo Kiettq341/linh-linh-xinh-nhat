@@ -1,3 +1,4 @@
+/* Khung màn thư */
 #letterOv {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -151,6 +152,19 @@
   height: auto;
   aspect-ratio: 324 / 186;
   stroke-width: 1;
+}
+
+.env-stamp.photo {                     /* tem có ảnh thì lớn hơn một chút cho dễ nhìn */
+  width: 20%;
+}
+
+.env-stamp img {                       /* tem bằng ảnh (stamp trong js/config.js): ảnh phủ kín tem, chừa viền trắng */
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  border-radius: 1px;
+  object-fit: cover;
 }
 
 .env-mark {

@@ -1,7 +1,5 @@
 'use strict';
 
-/* Mỗi màu là ba số đỏ, lục, lam. star: sao và chữ trên sao băng · accent: hồng phấn · cream: kem đào
-   rose, lilac, ember: màu pháo hoa · head: đầu sao băng · n1: chữ "Linh" thứ nhất · add: cộng sáng (chỉ hợp nền tối) */
 const PAL = {
   night: { star: '255,244,236', accent: '255,158,196', cream: '255,214,176', rose: '255,104,150', lilac: '208,176,255', ember: '255,146,122', head: '255,251,247', n1: '255,244,236', add: true },
   dawn:  { star: '170,112,150', accent: '214,69,125',  cream: '186,118,42',  rose: '200,44,98',   lilac: '128,92,200',  ember: '214,92,62',   head: '122,44,92',   n1: '74,31,68',    add: false }

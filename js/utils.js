@@ -11,12 +11,16 @@ const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const icon = (id, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const words = (el, text, start = 0) => { let i = start; text.split(/\s+/).forEach(w => { const s = mk('span', 'w'); s.style.setProperty('--i', i++); s.textContent = w; el.append(s, ' '); }); return i; };
 
-/* Kích thước màn hình hiện tại. main.js cập nhật trong hàm resize() */
 let W = 0, H = 0, small = false;
 
-/* Đặt kích thước một canvas theo màn hình, tính cả màn hình nét cao (tối đa 2x) */
+let lite = 0;
+const canvasDpr = () => Math.min(window.devicePixelRatio || 1, [small ? 1.5 : 2, small ? 1.15 : 1.5, 1][lite]);
 function fitCanvas(canvas, g) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = canvasDpr();
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function thumbOf(src) {
+  return !src || /^(data|blob):/i.test(src) ? '' : src.replace(/([^\/]+?)(\.[a-z0-9]+)?([?#].*)?$/i, 'thumbs/$1.jpg');
 }

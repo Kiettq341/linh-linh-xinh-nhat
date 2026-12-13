@@ -1,3 +1,4 @@
+/* Vòng sao */
 .gate {
   position: fixed;
   inset: 0;
@@ -11,6 +12,21 @@
 
 .gate.out {
   opacity: 0;
+  pointer-events: none;
+}
+
+.gate::before {                        /* quầng sáng lớn sau vòng sao: đậm dần khi giữ (biến --p do js/gate.js đặt) */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--hold, 300px) * 1.6);
+  height: calc(var(--hold, 300px) * 1.6);
+  margin: calc(var(--hold, 300px) * -.8) 0 0 calc(var(--hold, 300px) * -.8);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 44%, transparent), color-mix(in srgb, var(--accent) 14%, transparent) 46%, transparent);
+  opacity: calc(.36 + var(--p, 0) * .64);
+  will-change: opacity;
   pointer-events: none;
 }
 
@@ -102,7 +118,6 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 60%, transparent));
   animation: rockLand .7s cubic-bezier(.2, 1.5, .4, 1) both, rockBob 3.4s ease-in-out .7s infinite;
 }
 
@@ -133,6 +148,16 @@
   transition: opacity .3s;
 }
 
+.rock::after {                         /* quầng sáng hồng quanh khối đá */
+  content: "";
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 36%, transparent), transparent);
+  transition: opacity .3s;
+}
+
 @keyframes pool {
   50% {
     opacity: .55;
@@ -157,15 +182,23 @@
   stroke: #fff3e8;
   stroke-width: 2.2;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 5px #ffb6d3) drop-shadow(0 0 12px #ff8fbb);
+  transition: opacity .25s;
+}
+
+.rk-glow {                             /* ánh sáng của vết nứt: một nét hồng to bản, nhạt, nhấp nháy chậm */
+  fill: none;
+  stroke: #ff9ec4;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: .45;
   animation: crackGlow 1.8s ease-in-out infinite;
   transition: opacity .25s;
 }
 
 @keyframes crackGlow {
   50% {
-    stroke-width: 3.6;
-    opacity: .75;
+    opacity: .18;
   }
 }
 
@@ -218,7 +251,7 @@
   transform: scale(2.8);
 }
 
-.rock.open .rk-crack, .rock.open .rock-tip, .rock.open::before {
+.rock.open .rk-crack, .rock.open .rk-glow, .rock.open .rock-tip, .rock.open::before, .rock.open::after {
   opacity: 0;
   animation: none;
 }

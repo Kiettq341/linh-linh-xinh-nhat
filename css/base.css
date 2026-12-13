@@ -1,5 +1,5 @@
-
 :root {
+
   --sky: #1a0c21;
   --sky2: #4b1d56;
   --glow: #b34a7a;
@@ -10,9 +10,9 @@
   --accent-deep: #e9558f;
   --cream: #ffdcc0;
   --line: rgba(255, 158, 196, .34);
-  --shade: rgba(20, 4, 24, .5);          
-  --glass: rgba(88, 38, 100, .34);       
-  --on-accent: #3a0f2a;                  
+  --shade: rgba(20, 4, 24, .5);          /* bóng đổ dưới phong bì và trang thư */
+  --glass: rgba(88, 38, 100, .34);       /* nền kính mờ của các ô */
+  --on-accent: #3a0f2a;                  /* chữ trên nền hồng */
   --name1: linear-gradient(180deg, #fff 12%, #ffe9dc 62%, #ffcfae);
   --name2: linear-gradient(180deg, #ffd3e4, #ff9ec4 55%, #e9558f);
 
@@ -215,7 +215,6 @@ svg {
   from {
     opacity: 0;
     transform: translateY(.35em) rotate(-3deg);
-    filter: blur(5px);
   }
 }
 
@@ -240,5 +239,15 @@ svg {
   50% {
     transform: scale(1) rotate(45deg);
     opacity: 1;
+  }
+}
+
+@media (min-width: 900px) and (pointer: fine) {
+  @keyframes ink {
+    from {
+      opacity: 0;
+      transform: translateY(.35em) rotate(-3deg);
+      filter: blur(5px);
+    }
   }
 }

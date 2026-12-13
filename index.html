@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linh Linh xinh nhat</title>
-<meta name="claude:search" content="Trang chúc mừng sinh nhật của Linh Linh Cute ">
+<meta name="claude:search" content="Trang chúc mừng sinh nhật tông hồng kem dưới bầu trời đêm cung Nhân Mã. Người xem chạm và giữ vòng sao để mở, xem mưa sao băng mang tên, một thiên thạch rơi xuống và mở ra trang chính. Mở phong bì có dấu sáp và nhìn cây bút viết lá thư từng chữ, xem tường ảnh và video, nghe lời chúc theo mũi tên pháo hoa, viết điều ước nạp vào ống pháo rồi bắn lên trời. Có nhạc nền, nền sáng tối và đồng hồ đếm ngược đến ngày 20 tháng 12. Thiệp sinh nhật online, birthday greeting page.">
 <meta name="theme-color" content="#1a0c21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff9ec4' d='M16 2c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14z'/%3E%3C/svg%3E">
-<!-- Phông chữ. -->
+<!-- Phông chữ. Chữ viết tay của lá thư (Playwrite VN) nạp riêng để nếu không tải được cũng không ảnh hưởng các phông còn lại -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300;1,500&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Playwrite+VN:wght@100..400&display=swap" rel="stylesheet">
-<!-- Đánh dấu -->
+<!-- Đánh dấu "đang ở màn mở đầu" trước khi trang kịp vẽ, để trang chính không nháy lên -->
 <script>document.documentElement.classList.add('intro')</script>
-<!-- CSS -->
+<!-- CSS: mỗi tệp lo một phần của trang, base.css phải đứng đầu -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/intro.css">
@@ -24,7 +24,7 @@
 </head>
 <body>
 
-<!-- Bộ biểu tượng  -->
+<!-- Bộ biểu tượng SVG dùng chung -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="sgr" viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M11 5h8v8M7.5 10.5l6 6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5c.7 6 3.5 8.8 9.5 9.5-6 .7-8.8 3.5-9.5 9.5-.7-6-3.5-8.8-9.5-9.5 6-.7 8.8-3.5 9.5-9.500z"/></symbol>
@@ -38,7 +38,7 @@
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
   <symbol id="i-fast" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.5 6l6 6-6 6"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" fill="currentColor" stroke="none"/></symbol>
-  <!-- Chòm Nhân Mã:-->
+  <!-- Chòm Nhân Mã: dùng trong huy hiệu ở trang chính -->
   <symbol id="sgr-sky" viewBox="20 36 324 186">
     <path vector-effect="non-scaling-stroke" d="M268 106 210 134 200 54 268 106M210 134 182 204 114 172 210 134M114 172 64 182 38 122 86 90 114 172M86 90 200 54"/>
     <path vector-effect="non-scaling-stroke" d="M210 134 326 78M326 78l-10 11.500M326 78l-15.2.7"/>
@@ -47,26 +47,25 @@
   </symbol>
 </svg>
 
-<!-- canvas -->
+<!-- Hai lớp canvas: bầu trời phía sau, hiệu ứng phía trước -->
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<!-- Trang chính-->
+<!-- Trang chính: một cột cân giữa. Huy hiệu, tên, ngày, đếm ngược, bốn ô quà -->
 <div class="page" id="page">
   <div class="tools">
     <button class="ico eqb" id="musicBtn" type="button" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button class="ico" id="themeBtn" type="button" aria-pressed="false" aria-label="Đổi sang trời sáng" title="Sáng hoặc tối"><svg class="i" aria-hidden="true"><use id="themeIcon" href="#i-sun"/></svg></button>
   </div>
   <main class="hero">
-    <!-- Huy hiệu -->
+    <!-- Huy hiệu: chòm Nhân Mã giữa các vòng quỹ đạo, hoặc ảnh bìa nếu đặt cover trong js/config.js -->
     <div class="crest" id="crest" style="--k:0" aria-hidden="true">
       <svg class="orbit" viewBox="0 0 200 200">
         <circle class="o1" cx="100" cy="100" r="62"/>
         <circle class="o2" cx="100" cy="100" r="80"/>
         <circle class="o3" cx="100" cy="100" r="97"/>
-        <g class="p1"><circle cx="162" cy="100" r="2.6"/></g>
-        <g class="p2"><circle cx="100" cy="20" r="1.9"/></g>
       </svg>
+      <i class="planet p1"></i><i class="planet p2"></i>
       <div class="disc" id="disc"><svg class="i" aria-hidden="true"><use href="#sgr-sky"/></svg></div>
     </div>
     <p class="eyebrow" style="--k:1"><span>Chúc mừng sinh nhật</span></p>
@@ -82,7 +81,7 @@
   </main>
 </div>
 
-<!-- Màn mở đầu -->
+<!-- Màn mở đầu: vòng sao để chạm và giữ (vẽ bằng canvas trong js/gate.js) -->
 <div class="gate" id="gate" hidden>
   <p class="gate-to">Gửi Linh Linh</p>
   <canvas id="gateCv" aria-hidden="true"></canvas>
@@ -90,7 +89,7 @@
   <p class="gate-tip" id="gateTip" aria-live="polite">Chạm và giữ</p>
 </div>
 
-<!-- Thiên thạch rơi -->
+<!-- Thiên thạch rơi xuống sau mưa sao băng: chạm vào thì tách đôi, mở ra trang chính -->
 <button class="rock" id="rock" type="button" hidden aria-label="Chạm vào thiên thạch để mở">
   <svg viewBox="0 0 200 180" aria-hidden="true">
     <defs>
@@ -107,6 +106,7 @@
       <path fill="#46224f" d="M146 96 180 104 160 146 112 166 106 128z"/>
       <path class="rk-vein" d="M142 26 132 58 146 96 160 146M132 58 108 70M146 96 180 104M146 96 106 128"/>
     </g>
+    <path class="rk-glow" d="M100 14 92 44 108 70 94 98 106 128 112 166"/>
     <path class="rk-crack" d="M100 14 92 44 108 70 94 98 106 128 112 166"/>
   </svg>
   <span class="rock-tip">Chạm để mở</span>
@@ -121,7 +121,7 @@
     <button class="ico" type="button" data-close aria-label="Đóng thư"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div class="stage">
-    <!-- Phong bì -->
+    <!-- Phong bì hai mặt: mặt trước đề tên, mặt sau có nắp và dấu sáp -->
     <div class="env" id="env">
       <div class="env-bob">
         <div class="env-card">
@@ -141,11 +141,12 @@
       </div>
     </div>
     <p class="hint" id="hint">Chạm vào dấu sáp</p>
+    <!-- Tờ thư gấp ba, mở ra thành trang giấy -->
     <div class="fold" id="fold" aria-hidden="true"><i class="fold-mid"></i><i class="fold-bot"></i><i class="fold-top"></i></div>
-    <!-- Trang thư-->
+    <!-- Trang thư: js/letter.js dựng nội dung từ js/config.js -->
     <article class="sheet" id="sheet" tabindex="-1"></article>
   </div>
-  <!-- Cây bút -->
+  <!-- Cây bút máy -->
   <div class="pen" id="pen" aria-hidden="true">
     <svg viewBox="0 0 120 120">
       <defs>
@@ -165,13 +166,13 @@
   </div>
 </div>
 
-<!-- Màn album -->
+<!-- Màn album: tường ảnh, chạm vào một ảnh thì nó biến hình phóng to ra giữa màn hình -->
 <div class="ov gal" id="galOv" role="dialog" aria-modal="true" aria-label="Album ảnh của Linh Linh" hidden>
   <div class="gal-top">
     <div class="num" id="num" aria-live="polite"></div>
     <button class="ico" type="button" data-close aria-label="Đóng album"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
-  <div class="wall" id="wall"></div>
+  <div class="wall" id="wall"><div class="wall-in" id="wallIn"></div></div>
   <div class="lb" id="lb" hidden>
     <button class="lb-bg" id="lbBg" type="button" aria-label="Thu nhỏ ảnh"></button>
     <figure class="lb-fig">
@@ -183,7 +184,7 @@
   </div>
 </div>
 
-<!-- Màn lời chúc -->
+<!-- Màn lời chúc: mũi tên bay lên, pháo hoa nổ, lời chúc hiện giữa trời -->
 <div class="ov" id="greetOv" role="dialog" aria-modal="true" aria-label="Lời chúc gửi Linh Linh" hidden>
   <button class="ico close" type="button" data-close aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   <div class="wish-box" id="greetBox">
@@ -192,14 +193,14 @@
   </div>
 </div>
 
-<!-- Màn điều ước -->
+<!-- Màn điều ước: viết điều ước, nạp vào ống pháo, bắn lên trời -->
 <div class="ov wish" id="wishOv" role="dialog" aria-modal="true" aria-label="Điều ước của Linh Linh" hidden>
   <button class="ico close" type="button" data-close aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   <p class="wish-text sky-wish" id="skyWish" aria-live="polite"></p>
   <form class="slip" id="slip" autocomplete="off">
     <label class="slip-h" for="wishIn">Điều ước của Linh</label>
     <textarea id="wishIn" name="wish" rows="3" maxlength="140" placeholder="Viết điều ước vào đây…" required></textarea>
-    <p class="slip-note" id="slipNote" hidden>Điều ước này sẽ thành hiện thực nếu bạn thực sự tin vào nó.</p>
+    <p class="slip-note" id="slipNote" hidden>Điều ước sẽ thành hiện thực nếu bạn luôn tin tưởng điều đó.</p>
     <button class="pill go" id="loadBtn" type="submit"><svg class="i" aria-hidden="true"><use href="#i-burst"/></svg>Nạp vào pháo</button>
   </form>
   <div class="pad" id="pad">
@@ -211,7 +212,7 @@
   <button class="pill again" id="againBtn" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-burst"/></svg>Ước thêm điều nữa</button>
 </div>
 
-<!-- JavaScript -->
+<!-- JavaScript: giữ đúng thứ tự này, tệp sau dùng biến và hàm của tệp trước -->
 <script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/theme.js"></script>

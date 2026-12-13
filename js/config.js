@@ -1,11 +1,12 @@
 /* =====================================================================
-  Chỉnh bậy bạ
+  Ai muốn chỉnh thì dô đây :))
    ===================================================================== */
 'use strict';
 
 const CONFIG = {
   name: 'Linh Linh',
   cover: 'media/10.jpg',
+  stamp: 'media/bia.jpg',
   letter: {
     sample: false,
     speed: 1,
