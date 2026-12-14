@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Trang chúc mừng sinh nhật tông hồng kem dưới bầu trời đêm cung Nhân Mã. Người xem chạm và giữ vòng sao để mở, xem mưa sao băng mang tên, một thiên thạch rơi xuống và mở ra trang chính. Mở phong bì có dấu sáp và nhìn cây bút viết lá thư từng chữ, xem tường ảnh và video, nghe lời chúc theo mũi tên pháo hoa, viết điều ước nạp vào ống pháo rồi bắn lên trời. Có nhạc nền, nền sáng tối và đồng hồ đếm ngược đến ngày 20 tháng 12. Thiệp sinh nhật online, birthday greeting page.">
 <meta name="theme-color" content="#1a0c21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff9ec4' d='M16 2c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14z'/%3E%3C/svg%3E">
-<!-- Phông chữ. Chữ viết tay của lá thư (Playwrite VN) nạp riêng để nếu không tải được cũng không ảnh hưởng các phông còn lại -->
+<!-- Phông chữ-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300;1,500&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Playwrite+VN:wght@100..400&display=swap" rel="stylesheet">
-<!-- Đánh dấu "đang ở màn mở đầu" trước khi trang kịp vẽ, để trang chính không nháy lên -->
+<!-- Đánh dấu-->
 <script>document.documentElement.classList.add('intro')</script>
-<!-- CSS: mỗi tệp lo một phần của trang, base.css phải đứng đầu -->
+
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/intro.css">
@@ -24,7 +24,6 @@
 </head>
 <body>
 
-<!-- Bộ biểu tượng SVG dùng chung -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="sgr" viewBox="0 0 24 24"><path d="M4.5 19.5 19 5M11 5h8v8M7.5 10.5l6 6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5c.7 6 3.5 8.8 9.5 9.5-6 .7-8.8 3.5-9.5 9.5-.7-6-3.5-8.8-9.5-9.5 6-.7 8.8-3.5 9.5-9.500z"/></symbol>
@@ -38,7 +37,7 @@
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
   <symbol id="i-fast" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.5 6l6 6-6 6"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" fill="currentColor" stroke="none"/></symbol>
-  <!-- Chòm Nhân Mã: dùng trong huy hiệu ở trang chính -->
+
   <symbol id="sgr-sky" viewBox="20 36 324 186">
     <path vector-effect="non-scaling-stroke" d="M268 106 210 134 200 54 268 106M210 134 182 204 114 172 210 134M114 172 64 182 38 122 86 90 114 172M86 90 200 54"/>
     <path vector-effect="non-scaling-stroke" d="M210 134 326 78M326 78l-10 11.500M326 78l-15.2.7"/>
@@ -47,11 +46,11 @@
   </symbol>
 </svg>
 
-<!-- Hai lớp canvas: bầu trời phía sau, hiệu ứng phía trước -->
+
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<!-- Trang chính: một cột cân giữa. Huy hiệu, tên, ngày, đếm ngược, bốn ô quà -->
+<!-- Trang chính-->
 <div class="page" id="page">
   <div class="tools">
     <button class="ico eqb" id="musicBtn" type="button" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
